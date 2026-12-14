@@ -10,3 +10,5 @@ out/data/pilot-preview.json
 out/data/raw/*error*
 
 .validation/
+test-results/
+playwright-report/

@@ -92,7 +92,7 @@ async function loadSource(){
           let body;try{body=await response.json();}catch{throw new Error('Respuesta temporal inválida; se reintentará el bloque.');}
           if(!response.ok){const e=new Error(body.error||'La fuente no respondió.');e.retryable=body.retryable;throw e;}
           const expected=new Date(Date.UTC(+task.date.slice(1,5),0,+task.date.slice(5))).toISOString().slice(0,10);
-          if(body.schema!=='modis-zonal-v5'||body.receipt?.product!=='MOD13Q1.061'||body.row?.date!==expected||!/^https:\/\/cmr\.earthdata\.nasa\.gov\//.test(body.receipt?.url||'')||!/^[a-f0-9]{64}$/.test(body.receipt?.sha256||''))throw new Error('El bloque no coincide con la solicitud o su procedencia.');
+          if(body.schema!=='modis-zonal-v5'||body.receipt?.product!=='MOD13Q1.061'||body.row?.date!==expected||!/^https:\/\/(?:cmr\.earthdata\.nasa\.gov|planetarycomputer\.microsoft\.com)\//.test(body.receipt?.url||'')||!/^[a-f0-9]{64}$/.test(body.receipt?.sha256||''))throw new Error('El bloque no coincide con la solicitud o su procedencia.');
           return body;
         },onProgress:p=>{if(token===generation)progress(p);}
       });if(token!==generation)return;

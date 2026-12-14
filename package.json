@@ -12,12 +12,18 @@
     "data:offline": "python scripts/fetch_evidence.py --offline",
     "test:modis-live": "node scripts/history.mjs control",
     "history": "node scripts/history.mjs",
-    "test:ornl": "node scripts/verify-modis-live.mjs"
+    "test:ornl": "node scripts/verify-modis-live.mjs",
+    "verify": "npm run check && npm test",
+    "test:browser": "playwright test",
+    "test:production": "node scripts/smoke-public.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "geotiff": "3.0.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
   }
 }
