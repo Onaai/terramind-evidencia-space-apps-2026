@@ -8,3 +8,5 @@ __pycache__/
 .vercel/
 out/data/pilot-preview.json
 out/data/raw/*error*
+
+.validation/

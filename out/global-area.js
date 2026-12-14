@@ -45,7 +45,7 @@ export function vegetationWindow(a,limit=5){
 }
 export function pixelWeights(p,a){
   validateArea(a);const size=Number(p.cellsize),x0=Number(p.xllcorner),y0=Number(p.yllcorner),nr=p.nrows,nc=p.ncols;
-  if(!Number.isInteger(nr)||!Number.isInteger(nc)||nr<1||nc<1||nr*nc>20000||![size,x0,y0].every(Number.isFinite)||Math.abs(size-231.656358264)>.01)throw new Error('Grilla MODIS inválida o demasiado grande.');
+  if(!Number.isInteger(nr)||!Number.isInteger(nc)||nr<1||nc<1||nr*nc>220000||![size,x0,y0].every(Number.isFinite)||Math.abs(size-231.656358264)>.01)throw new Error('Grilla MODIS inválida o demasiado grande.');
   const weights=[];
   for(let row=0;row<nr;row++)for(let col=0;col<nc;col++){
     const lo=Math.max(y0+(nr-row-1)*size,R*a.south*RAD),hi=Math.min(y0+(nr-row)*size,R*a.north*RAD),left=x0+col*size,right=left+size;

@@ -14,7 +14,13 @@ export function planTiles(area){
   return tiles.map((t,i)=>({...t,id:i}));
 }
 export function modisDates(start=2015,end=2025){const dates=[];for(let y=start;y<=end;y++)for(let d=1;d<=353;d+=16)dates.push(`A${y}${String(d).padStart(3,'0')}`);return dates;}
-export function tasksFor(site){
+export function tasksFor(site,engine='v4'){
+  if(engine==='cog'){
+    const area=site.area||null;
+    if(area)planTiles(area);
+    const tile={id:0,area,window:{lat:site.lat,lon:site.lon}};
+    return {tiles:[tile],tasks:modisDates().map(date=>({tile,date,key:'modis-zonal-v5:'+JSON.stringify([area,tile.window,date])}))};
+  }
   const tiles=site.area?planTiles(site.area):[{id:0,area:null,window:{lat:site.lat,lon:site.lon,kmAboveBelow:0,kmLeftRight:0}}];
   return {tiles,tasks:modisDates().flatMap(date=>tiles.map(tile=>({tile,date,key:ENGINE_VERSION+':'+JSON.stringify([tile.area,tile.window,date])})))};
 }
