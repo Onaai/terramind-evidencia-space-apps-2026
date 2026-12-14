@@ -29,3 +29,32 @@ test('Native windows are contiguous across the equator and prime meridian',()=>{
   assert.equal(parts.length,4);
   assert.equal(parts.reduce((s,{win:w})=>s+(w[2]-w[0])*(w[3]-w[1]),0),grid.nrows*grid.ncols);
 });
+
+import {readFile} from 'node:fs/promises';
+import {study} from '../out/case-study.js';
+import {archiveFor,validateSnapshot} from '../out/modis-snapshot.js';
+for(const [caseId,n,comparable,min] of [['grande',199,188,'2022-12-03'],['brasilia',138,111,'2022-06-10']]){
+  test('Archive provenance, QA, and minimum anomaly for '+caseId,async()=>{
+    const snapshot=JSON.parse(await readFile(new URL('../out/'+caseId+'-modis-v5.json',import.meta.url)));
+    const site=snapshot.site;
+    assert.equal(archiveFor(site.area).id,caseId);
+    const a=study(snapshot,'ndvi');
+    assert.equal(a.quality.accepted,n);assert.equal(a.comparable,comparable);
+    assert.equal(a.min.date,min);
+    assert.equal(snapshot.receipts.filter(r=>r.granules.some(g=>g.revision)).length,1);
+    assert.equal(snapshot.receipts.flatMap(r=>r.granules).length,253);
+    assert.throws(()=>validateSnapshot(snapshot,{...site.area,north:site.area.north+.005}));
+    snapshot.receipts[0].granules[0].urls[0]='https://example.org/other.tif';
+    assert.throws(()=>validateSnapshot(snapshot,site.area));
+  });
+}
+test('The independent validation has three geometries and 3036 mask and index comparisons',async()=>{
+  const report=JSON.parse(await readFile(new URL('../out/python-validation.json',import.meta.url)));
+  assert.equal(report.checks.length,3);
+  assert.equal(report.checks.reduce((n,r)=>n+r.compared,0),3036);
+  for(const c of report.checks){
+    assert.ok(c.maxValueDelta<report.absoluteTolerance);
+    assert.ok(c.maxCoverageDelta<report.absoluteTolerance);
+    assert.ok(c.relativeAreaDelta<report.maxRelativeAreaTolerance);
+  }
+});

@@ -1,3 +1,5 @@
+import {cases,archiveFor} from './modis-snapshot.js';
+import {areaKm2} from './global-area.js';
 import {study,cellColor,moveCell} from './case-study.js';
 const $=id=>document.getElementById(id);
 const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('es-AR',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
@@ -5,6 +7,13 @@ const fmt=(n,d=3)=>Number.isFinite(n)?n.toFixed(d).replace('.',',').replace('-',
 const delta=n=>Number.isFinite(n)?(n>0?'+':'')+fmt(n):'Sin comparación';
 const launch=new URL($('open-case').href);
 const params=new URLSearchParams(location.search);
+const active=cases.find(c=>c.id===params.get('zona'))||cases[0];
+$('region').textContent=active.label;
+$('area').textContent=fmt(areaKm2(active.bounds),2)+' km²';
+$('data-file').href='/'+active.file;
+document.querySelectorAll('.cases a').forEach(a=>{
+  if(new URL(a.href).searchParams.get('zona')===active.id)a.setAttribute('aria-current','page');
+});
 let snapshot,result,cells,selected;
 function select(i,focus=false){
   if(!cells[i])return;
@@ -31,7 +40,7 @@ function select(i,focus=false){
   launch.searchParams.set('vista','anomaly');
   launch.searchParams.set('fecha',r.date);
   $('open-case').href=launch.href;
-  history.replaceState(null,'','?indice='+result.variable+'&fecha='+r.date+location.hash);
+  history.replaceState(null,'','?zona='+active.id+'&indice='+result.variable+'&fecha='+r.date+location.hash);
 }
 function render(variable,chosen){
   result=study(snapshot,variable);
@@ -53,6 +62,7 @@ function render(variable,chosen){
     grid.append(b);cells.push(b);
   });
   const m=result.min;
+  $('contrast').textContent=active.id==='brasilia'?'En Brasilia, el mínimo de NDVI empezó el 10 de junio de 2022 y el de EVI el 25 de mayo. La elección del índice cambia qué período queda primero entre los 111 comparables.':'En el Chaco, ambas superficies tuvieron su menor anomalía NDVI el 3 de diciembre de 2022. El núcleo marcó −0,206 y la zona amplia −0,178. Las áreas se superponen, por lo que no son dos observaciones independientes.';
   $('finding').textContent='El mayor descenso respecto de la referencia se registró en el período iniciado el '+date(m.date)+'. El '+variable.toUpperCase()+' fue de '+fmt(m.value)+' frente a una media estacional de '+fmt(m.referenceValue)+' ('+delta(m.anomaly)+'). Es la menor de las '+result.comparable+' anomalías calculables de esta zona.';
   $('quality').textContent='De '+cells.length+' fechas, '+result.quality.accepted+' alcanzan el umbral del 95 % de superficie válida. De ellas, '+result.comparable+' tienen además una referencia estacional suficiente. Las demás quedan sin comparación.';
   const wanted=result.series.find(r=>r.date===chosen);
@@ -60,9 +70,14 @@ function render(variable,chosen){
   $('loading').hidden=true;$('visual').hidden=false;
 }
 async function init(){
-  const response=await fetch('/chaco-modis-v4.json');
+  const response=await fetch('/'+active.file);
   if(!response.ok)throw Error('Archivo no disponible');
   snapshot=await response.json();
+  if(archiveFor(snapshot.site.area)!==active)throw Error('Límites incorrectos');
+  const {lat,lon,area}=snapshot.site;
+  launch.search=new URLSearchParams({lat,lon,...area,caso:active.id});
+  const earlier=snapshot.receipts.filter(r=>r.granules?.some(g=>g.revision));
+  $('provenance').textContent='Archivo del '+date(snapshot.verifiedAt.slice(0,10))+', centro '+lat+'°, '+lon+'°.'+(earlier.length?' El '+date(snapshot.rows[snapshot.receipts.indexOf(earlier[0])].date)+' se usó una edición anterior del mismo compuesto Terra 6.1. Ambos identificadores constan en el archivo.':'');
   render(params.get('indice')==='evi'?'evi':'ndvi',params.get('fecha'));
   document.querySelectorAll('[data-index]').forEach(el=>el.onclick=()=>render(el.dataset.index,result.series[selected].date));
   $('prev').onclick=()=>select(selected-1);$('next').onclick=()=>select(selected+1);

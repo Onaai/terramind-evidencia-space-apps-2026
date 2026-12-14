@@ -33,3 +33,15 @@ test('Avance persistente de la hoja de ruta',async({page})=>{
   await page.reload();
   await expect(task).toBeChecked({checked:!before});
 });
+
+for(const [zone,n,expected] of [['grande',199,'2022-12-03'],['brasilia',138,'2022-06-10']]){
+  test('Archivo y análisis de '+zone,async({page})=>{
+    await page.goto('/proyecto?zona='+zone);
+    await expect(page.locator('#grid button')).toHaveCount(253);
+    await expect(page.locator('#quality')).toContainText(n+' alcanzan');
+    await page.locator('#open-case').click();
+    await expect(page.locator('#source-status')).toContainText(n+'/253');
+    await expect(page.locator('#readout')).toContainText(expected);
+    await expect(page.locator('#source-status')).toContainText('procesamiento anterior');
+  });
+}

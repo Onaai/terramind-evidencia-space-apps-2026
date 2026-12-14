@@ -17,9 +17,17 @@ export function modisDates(start=2015,end=2025){const dates=[];for(let y=start;y
 export function tasksFor(site,engine='v4'){
   if(engine==='cog'){
     const area=site.area||null;
-    if(area)planTiles(area);
-    const tile={id:0,area,window:{lat:site.lat,lon:site.lon}};
-    return {tiles:[tile],tasks:modisDates().map(date=>({tile,date,key:'modis-zonal-v5:'+JSON.stringify([area,tile.window,date])}))};
+    const planned=area?planTiles(area):[];
+    // One native crop saves repeated COG reads. Fall back to smaller disjoint rectangles for elongated selections.
+    let tiles=[{id:0,area,window:{lat:site.lat,lon:site.lon}}];
+    if(area){
+      const r=6371007.181*Math.PI/180/231.656358264;
+      const latitudes=[area.north,area.south,...(area.south<0&&area.north>0?[0]:[])];
+      const xs=latitudes.flatMap(lat=>[area.west,area.east].map(lon=>lon*r*Math.cos(lat*Math.PI/180)));
+      const w=Math.ceil(Math.max(...xs)-Math.min(...xs))+2,h=Math.ceil((area.north-area.south)*r)+2;
+      if(w*h>220000||Math.max(w,h)>1500)tiles=planned;
+    }
+    return {tiles,tasks:modisDates().flatMap(date=>tiles.map(tile=>({tile,date,key:'modis-zonal-v5:'+JSON.stringify([tile.area,tile.window,date])})))};
   }
   const tiles=site.area?planTiles(site.area):[{id:0,area:null,window:{lat:site.lat,lon:site.lon,kmAboveBelow:0,kmLeftRight:0}}];
   return {tiles,tasks:modisDates().flatMap(date=>tiles.map(tile=>({tile,date,key:ENGINE_VERSION+':'+JSON.stringify([tile.area,tile.window,date])})))};

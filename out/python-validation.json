@@ -1,0 +1,50 @@
+{
+  "engine": "Python Shapely 2.1.2 / NumPy 2.4.6",
+  "dates": 253,
+  "absoluteTolerance": 1e-05,
+  "maxRelativeAreaTolerance": 1e-07,
+  "checks": [
+    {
+      "bounds": {
+        "south": -25.15,
+        "north": -24.85,
+        "west": -63.15,
+        "east": -62.85
+      },
+      "maxCoverageDelta": 1.2552759609540942e-08,
+      "maxValueDelta": 3.2465652388680155e-09,
+      "acceptedValues": 836,
+      "compared": 1012,
+      "km2": 1008.5296001361156,
+      "relativeAreaDelta": 5.183110934705737e-13
+    },
+    {
+      "bounds": {
+        "south": -25.05,
+        "north": -24.95,
+        "west": -63.05,
+        "east": -62.95
+      },
+      "maxCoverageDelta": 4.427263516904034e-08,
+      "maxValueDelta": 7.66070612501224e-09,
+      "acceptedValues": 874,
+      "compared": 1012,
+      "km2": 112.05895824329005,
+      "relativeAreaDelta": 6.340793693775451e-14
+    },
+    {
+      "bounds": {
+        "south": -25.081,
+        "north": -24.91,
+        "west": -63.104,
+        "east": -62.965
+      },
+      "maxCoverageDelta": 2.486226702291816e-08,
+      "maxValueDelta": 4.432313183144743e-09,
+      "acceptedValues": 836,
+      "compared": 1012,
+      "km2": 266.362626812189,
+      "relativeAreaDelta": 2.0038836134445343e-13
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>El verdor del Gran Chaco · TerraMind Global</title>
-<meta name="description" content="Explorá once años de observaciones MODIS en una zona del Gran Chaco argentino. Compará cada fecha con la misma época del año.">
+<title>El verdor desde el espacio · TerraMind Global</title>
+<meta name="description" content="Explorá once años de observaciones MODIS en el Gran Chaco y Brasilia. Compará cada fecha con la misma época del año.">
 <meta name="theme-color" content="#102b29">
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/portfolio.css">
@@ -17,15 +17,16 @@
 </div></header>
 <main class="wrap" id="main">
 <section class="intro">
-<div><p class="kicker">Caso de estudio &nbsp; / &nbsp; Gran Chaco argentino</p>
+<div><p class="kicker">Caso de estudio &nbsp; / &nbsp; <span id="region">MODIS Terra</span></p>
 <h1>¿Cuándo bajó<br>el <em>verdor?</em></h1></div>
-<div><p>En un área de <b>112,06 km²</b>, comparamos once años de imágenes satelitales. La pregunta es cuánto se apartó la vegetación de lo habitual para cada época del año.</p>
+<div><p>En un área de <b id="area">estudio</b>, comparamos once años de imágenes satelitales. La pregunta es cuánto se apartó la vegetación de lo habitual para cada época del año.</p>
 <a class="line" href="#metodo">Cómo lo calculamos ↓</a></div></section>
+<nav class="cases" aria-label="Zonas de estudio"><a href="/proyecto?zona=chaco">Chaco · núcleo</a><a href="/proyecto?zona=grande">Chaco · zona amplia</a><a href="/proyecto?zona=brasilia">Brasilia · Brasil</a></nav>
 <section class="board" aria-labelledby="calendar">
 <div class="row"><div><p class="kicker">MODIS Terra &nbsp; / &nbsp; 2015 — 2025</p>
 <h2 id="calendar">Calendario de anomalías</h2></div>
 <div class="switch" role="group" aria-label="Índice de vegetación"><button type="button" aria-pressed="true" data-index="ndvi">NDVI</button><button type="button" aria-pressed="false" data-index="evi">EVI</button></div></div>
-<p id="loading" role="status">Abriendo el archivo de observaciones del Chaco…</p>
+<p id="loading" role="status">Abriendo el archivo de observaciones de MODIS…</p>
 <noscript>Activá JavaScript para recorrer las observaciones.</noscript>
 <div id="visual" hidden>
 <div class="plot">
@@ -46,10 +47,12 @@
 <p>Los píxeles válidos cambian entre fechas. Por eso suspendemos la prueba de significación de la tendencia zonal. Una diferencia puntual tampoco demuestra un cambio permanente.</p>
 <a id="open-case" class="cta" href="/?lat=-25&amp;lon=-63&amp;south=-25.05&amp;north=-24.95&amp;west=-63.05&amp;east=-62.95&amp;caso=chaco#results">Abrir el análisis completo ↗</a></div></section>
 <section class="copy"><div><p class="kicker">02 &nbsp; / &nbsp; Ingeniería</p><h2>De la consulta al gráfico</h2></div>
-<div><h3>Recorte por superficie</h3><p>La función de Vercel solicita bloques MOD13Q1 a ORNL DAAC. El motor calcula qué parte de cada píxel intersecta el rectángulo y combina las sumas ponderadas antes de aplicar el filtro.</p>
+<div><h3>Recorte por superficie</h3><p>Consultamos el producto MOD13Q1 de Terra. El archivo original del Chaco proviene de ORNL DAAC. Los dos nuevos usan gránulos identificados en NASA CMR y recortes de INPE o Microsoft Planetary Computer. El motor calcula qué parte de cada píxel intersecta el rectángulo y combina las sumas ponderadas antes de aplicar el filtro.</p>
 <h3>Control de calidad</h3><p id="quality">Exigimos al menos un 95 % de superficie válida por fecha.</p>
 <h3>Referencia estacional</h3><p>Restamos el promedio del mismo período en 2015–2020. Exigimos cuatro años válidos como mínimo. Es una referencia corta. Las celdas rayadas indican calidad insuficiente o falta de referencia.</p>
-<h3>Reproducción</h3><p>Este caso usa el archivo del 26 de noviembre de 2026, centrado en 25° S, 63° O. Incluye los promedios y comprobantes de origen de cada fecha. Las consultas nuevas de otras zonas dependen de la disponibilidad de ORNL.</p>
-<div class="links"><a href="/chaco-modis-v4.json" download>Datos y comprobantes ↓</a><a href="/global-methodology.html">Metodología ↗</a><a href="/ruta">Hoja de ruta →</a></div></div></section></main>
+<h3>Reproducción</h3><p><span id="provenance"></span> El archivo incluye los promedios y los comprobantes de cada fecha.</p>
+<h3>Entre regiones</h3><p id="contrast"></p><p>Compará cada zona con su propia estación. El tamaño del área, el tipo de vegetación y las fechas válidas cambian entre sitios. Un índice menor en otra región no demuestra una mayor pérdida de vegetación.</p>
+<h3>Validación con Python</h3><p>Para el Chaco amplio y dos recortes interiores, contrastamos las 253 fechas con geometrías calculadas en Shapely. Los dos métodos coincidieron en las exclusiones. La mayor diferencia en NDVI o EVI fue inferior a 0,000000008. Esta prueba verifica el cálculo sobre los mismos píxeles, sin validar el sensor en campo. <a href="/python-validation.json">Resultados por área ↗</a></p>
+<div class="links"><a id="data-file" href="/chaco-modis-v4.json" download>Datos y comprobantes ↓</a><a href="/global-methodology.html">Metodología ↗</a><a href="/ruta">Hoja de ruta →</a></div></div></section></main>
 <footer class="wrap"><span>TerraMind Global · Emi + Tomi</span><a href="https://github.com/Onaai/terramind-evidencia-space-apps-2026">Código en GitHub ↗</a></footer>
 </body></html>
