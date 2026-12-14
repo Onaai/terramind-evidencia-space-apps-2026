@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {granuleMap,windowFor,earlierRevision} from '../lib/modis-cog.js';
+import {granuleMap,windowFor,earlierRevision,archivedRevision} from '../lib/modis-cog.js';
 import {tasksFor} from '../out/modis-jobs.js';
 import {modisRequest} from '../api/modis.js';
 const area={south:-25.15,north:-24.85,west:-63.15,east:-62.85};
@@ -41,7 +41,10 @@ for(const [caseId,n,comparable,min] of [['grande',199,188,'2022-12-03'],['brasil
     const a=study(snapshot,'ndvi');
     assert.equal(a.quality.accepted,n);assert.equal(a.comparable,comparable);
     assert.equal(a.min.date,min);
-    assert.equal(snapshot.receipts.filter(r=>r.granules.some(g=>g.revision)).length,1);
+    const changes=snapshot.receipts.flatMap(r=>r.granules).filter(g=>g.revision);
+    assert.equal(changes.length,1);
+    assert.equal(archivedRevision(changes[0].revision.current),changes[0].id);
+    assert.equal(archivedRevision(changes[0].id),null);
     assert.equal(snapshot.receipts.flatMap(r=>r.granules).length,253);
     assert.throws(()=>validateSnapshot(snapshot,{...site.area,north:site.area.north+.005}));
     snapshot.receipts[0].granules[0].urls[0]='https://example.org/other.tif';

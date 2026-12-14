@@ -18,6 +18,7 @@ for(const [query,expected] of [
  assert.equal(schema,'modis-zonal-v5');assert.equal(receipt.product,'MOD13Q1.061');
  assert.ok(!data.includes('sig='));
  assert.ok(receipt.granules.every(g=>g.id.startsWith('MOD13Q1.'+query.slice(5,13)+'.')&&g.urls.length===4));
+ if(query.includes('A2021225'))assert.ok(receipt.granules[0].revision||receipt.granules[0].id.endsWith('2026110160251'));
  const ndvi=row.aggregates?.['strict-ndvi']?.value??row.ndvi;
  if(expected!==null)assert.ok(Math.abs(ndvi-expected)<1e-6);
  console.log(row.date,receipt.granules[0].provider,ndvi,receipt.sha256.slice(0,10));
