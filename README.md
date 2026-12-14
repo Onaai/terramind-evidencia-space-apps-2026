@@ -1,4 +1,27 @@
-# TerraMind Global 4 · Lite + Pro
+# TerraMind Global · Inteligencia ambiental
+
+[Explorar el caso de estudio](https://terramind-global.vercel.app/proyecto) · [Abrir la aplicación](https://terramind-global.vercel.app/) · [Hoja de ruta](https://terramind-global.vercel.app/ruta) · [Tareas en GitHub](ROADMAP.md)
+
+**¿Qué parte de una señal satelital podemos interpretar con confianza?** TerraMind permite seleccionar un área del mundo, comparar clima y verdor con su referencia estacional y examinar el origen de cada valor. Proyecto de Emi y Tomi, desarrollado con asistencia de IA. Sin afiliación institucional con NASA.
+
+## Resultado reproducible
+
+En el rectángulo de 112,06 km² del Gran Chaco, el compuesto iniciado el 3 de diciembre de 2022 registró un NDVI de 0,356 frente a una referencia de 0,563. La anomalía de −0,206, calculada antes del redondeo, fue la menor de las 205 comparables. Hubo 253 fechas recuperadas y 210 con suficiente superficie válida. La variación de los píxeles incluidos impide afirmar una tendencia significativa o atribuir causas.
+
+## Arquitectura y decisiones
+
+| Componente | Responsabilidad |
+| --- | --- |
+| [Interfaz](out/global-app.js) | JavaScript modular, Leaflet y gráficos SVG. Permite copiar la selección, el indicador, las fechas y la vista. |
+| [Trabajo MODIS](out/modis-jobs.js) | Divide el rectángulo en bloques. Reintenta, pausa y recupera progreso con IndexedDB. |
+| [Funciones de Vercel](api) | Consultan NASA POWER y ORNL DAAC. Reducen las respuestas de MODIS a sumas ponderadas y comprobantes. |
+| [Análisis zonal](out/global-area.js) | Recorta píxeles, combina superficies, filtra calidad y calcula anomalías. |
+| [Caso interactivo](out/case-study.js) | Reutiliza el motor científico y un archivo verificado para evitar depender de un proveedor en vivo durante la demo. |
+
+**Límite operativo.** En la última prueba la consulta en vivo de MODIS devolvió HTTP 502 en Vercel y la conexión directa con ORNL agotó su tiempo de espera. El calendario del Chaco funciona de forma independiente. El histórico completo para áreas grandes sigue pendiente de validación. Ver [pruebas del motor](VALIDATION-V4.md).
+
+## Reproducir el caso
+
 
 [Abrir el caso MODIS del Gran Chaco](https://terramind-global.vercel.app/?lat=-25&lon=-63&south=-25.05&north=-24.95&west=-63.05&east=-62.95&caso=chaco#results)
 

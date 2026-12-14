@@ -1,9 +1,9 @@
 {
   "name": "terramind-global",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
-  "description": "TerraMind Global · Exploración mundial de clima y vegetación NASA por punto y zona",
+  "description": "TerraMind Global Â· ExploraciÃ³n mundial de clima y vegetaciÃ³n NASA por punto y zona",
   "scripts": {
     "start": "node scripts/serve-evidence.mjs",
     "test": "node --test tests-evidence/*.test.mjs",

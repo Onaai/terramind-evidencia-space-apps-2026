@@ -6,9 +6,12 @@ for(const filename of (await readdir(out)).filter(name=>name.endsWith('.js'))){
   const check=spawnSync(process.execPath,['--check',fileURLToPath(new URL(filename,out))],{encoding:'utf8'});
   if(check.status!==0){console.error(check.stderr);process.exit(1);}
 }
-const html=await readFile(new URL('index.html',out),'utf8');
-for(const match of html.matchAll(/(?:src|href)="\.\/([^"?#]+)"/g)){
+for(const page of ['index.html','proyecto.html','ruta.html']){
+const html=await readFile(new URL(page,out),'utf8');
+for(const match of html.matchAll(/(?:src|href)="\.?\/([^"?#]+)"/g)){
   if(match[1].endsWith('/'))continue;
+  if(['proyecto','ruta'].includes(match[1]))match[1]+='.html';
   await readFile(new URL(match[1],out));
+}
 }
 console.log('Módulos y recursos locales verificados.');

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoja de ruta · TerraMind Global</title>
+<meta name="description" content="Tareas y criterios de aceptación para TerraMind Global.">
+<meta name="theme-color" content="#102b29">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/portfolio.css">
+<script type="module" src="/ruta.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Saltar al contenido</a>
+<header><div class="wrap top">
+<a class="logo" href="/"><img src="/mark.svg" width="34" height="34" alt="">TerraMind</a>
+<nav aria-label="Principal"><a href="/proyecto">Proyecto</a><a href="/ruta" aria-current="page">Hoja de ruta</a><a href="/#explorer">Explorador ↗</a></nav>
+</div></header>
+
+<main class="wrap" id="main">
+<section class="intro">
+<div><p class="kicker">TerraMind Global &nbsp; / &nbsp; Desarrollo</p><h1>Hoja de <em>ruta</em></h1></div>
+<div><p>Primero, recuperar las consultas globales de vegetación. Después, validar el cálculo con una herramienta independiente y probarlo con personas que no conozcan el proyecto.</p><a class="line" href="/proyecto">Ver el caso de estudio ↗</a></div></section>
+<section class="board tasks" aria-label="Progreso personal">
+<div class="row"><div><p class="kicker">Tu progreso</p><h2 id="count" aria-live="polite">Cargando tareas…</h2></div>
+<div class="switch" role="group" aria-label="Filtrar tareas"><button data-filter="all" aria-pressed="true">Todas</button><button data-filter="todo" aria-pressed="false">Pendientes</button><button data-filter="done" aria-pressed="false">Hechas</button></div></div>
+<progress id="progress" aria-label="Progreso"></progress>
+<div class="legend-note"><span id="storage">Las marcas se guardan solo en este navegador. No cambian el estado público del proyecto.</span><button id="save" disabled>Descargar lista ↓</button></div></section>
+<div id="tasks"></div><noscript>Activá JavaScript para marcar tareas.</noscript>
+<p><a href="https://github.com/Onaai/terramind-evidencia-space-apps-2026/blob/main/ROADMAP.md">Ver la lista original en GitHub ↗</a></p>
+</main>
+<footer class="wrap"><span>TerraMind Global · Emi + Tomi</span><a href="https://github.com/Onaai/terramind-evidencia-space-apps-2026">Código en GitHub ↗</a></footer>
+</body></html>

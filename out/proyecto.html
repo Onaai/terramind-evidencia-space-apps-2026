@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El verdor del Gran Chaco · TerraMind Global</title>
+<meta name="description" content="Explorá once años de observaciones MODIS en una zona del Gran Chaco argentino. Compará cada fecha con la misma época del año.">
+<meta name="theme-color" content="#102b29">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/portfolio.css">
+<script type="module" src="/proyecto.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Saltar al contenido</a>
+<header><div class="wrap top">
+<a class="logo" href="/"><img src="/mark.svg" width="34" height="34" alt="">TerraMind</a>
+<nav aria-label="Principal"><a href="/proyecto" aria-current="page">Proyecto</a><a href="/ruta" >Hoja de ruta</a><a href="/#explorer">Explorador ↗</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<section class="intro">
+<div><p class="kicker">Caso de estudio &nbsp; / &nbsp; Gran Chaco argentino</p>
+<h1>¿Cuándo bajó<br>el <em>verdor?</em></h1></div>
+<div><p>En un área de <b>112,06 km²</b>, comparamos once años de imágenes satelitales. La pregunta es cuánto se apartó la vegetación de lo habitual para cada época del año.</p>
+<a class="line" href="#metodo">Cómo lo calculamos ↓</a></div></section>
+<section class="board" aria-labelledby="calendar">
+<div class="row"><div><p class="kicker">MODIS Terra &nbsp; / &nbsp; 2015 — 2025</p>
+<h2 id="calendar">Calendario de anomalías</h2></div>
+<div class="switch" role="group" aria-label="Índice de vegetación"><button type="button" aria-pressed="true" data-index="ndvi">NDVI</button><button type="button" aria-pressed="false" data-index="evi">EVI</button></div></div>
+<p id="loading" role="status">Abriendo el archivo de observaciones del Chaco…</p>
+<noscript>Activá JavaScript para recorrer las observaciones.</noscript>
+<div id="visual" hidden>
+<div class="plot">
+<div><div class="scale" aria-hidden="true"><span>Ene</span><span>Abr</span><span>Jul</span><span>Oct</span><span>Dic</span></div>
+<div id="grid" role="group" aria-label="Compuestos por año. Movete con las flechas o elegí una fecha."></div>
+<div class="legend"><span>Menor</span><i></i><span>Mayor</span><span class="gap">Sin comparación</span></div></div>
+<div class="inspect">
+<div id="detail" aria-live="polite" aria-atomic="true"></div>
+<div class="step"><button id="prev" aria-label="Fecha anterior">←</button><button id="next" aria-label="Fecha siguiente">→</button><button id="lowest">Ver mínimo</button></div>
+</div></div>
+<div class="legend-note"><span>Elegí una celda o usá las flechas. Cada columna representa un período de 16 días, salvo el cierre del año.</span>
+<a id="receipt" target="_blank" rel="noopener">Consulta original ↗</a></div>
+</div></section>
+<section class="copy" id="metodo">
+<div><p class="kicker">01 &nbsp; / &nbsp; Lectura de los datos</p><h2>Una caída puntual, ¿o una tendencia?</h2></div>
+<div><p id="finding"></p>
+<p>El NDVI y el EVI describen el verdor mediante la luz que refleja la superficie. Una caída puede tener varias explicaciones. Para atribuirla a sequía o desmonte harían falta datos independientes.</p>
+<p>Los píxeles válidos cambian entre fechas. Por eso suspendemos la prueba de significación de la tendencia zonal. Una diferencia puntual tampoco demuestra un cambio permanente.</p>
+<a id="open-case" class="cta" href="/?lat=-25&amp;lon=-63&amp;south=-25.05&amp;north=-24.95&amp;west=-63.05&amp;east=-62.95&amp;caso=chaco#results">Abrir el análisis completo ↗</a></div></section>
+<section class="copy"><div><p class="kicker">02 &nbsp; / &nbsp; Ingeniería</p><h2>De la consulta al gráfico</h2></div>
+<div><h3>Recorte por superficie</h3><p>La función de Vercel solicita bloques MOD13Q1 a ORNL DAAC. El motor calcula qué parte de cada píxel intersecta el rectángulo y combina las sumas ponderadas antes de aplicar el filtro.</p>
+<h3>Control de calidad</h3><p id="quality">Exigimos al menos un 95 % de superficie válida por fecha.</p>
+<h3>Referencia estacional</h3><p>Restamos el promedio del mismo período en 2015–2020. Exigimos cuatro años válidos como mínimo. Es una referencia corta. Las celdas rayadas indican calidad insuficiente o falta de referencia.</p>
+<h3>Reproducción</h3><p>Este caso usa el archivo del 26 de noviembre de 2026, centrado en 25° S, 63° O. Incluye los promedios y comprobantes de origen de cada fecha. Las consultas nuevas de otras zonas dependen de la disponibilidad de ORNL.</p>
+<div class="links"><a href="/chaco-modis-v4.json" download>Datos y comprobantes ↓</a><a href="/global-methodology.html">Metodología ↗</a><a href="/ruta">Hoja de ruta →</a></div></div></section></main>
+<footer class="wrap"><span>TerraMind Global · Emi + Tomi</span><a href="https://github.com/Onaai/terramind-evidencia-space-apps-2026">Código en GitHub ↗</a></footer>
+</body></html>

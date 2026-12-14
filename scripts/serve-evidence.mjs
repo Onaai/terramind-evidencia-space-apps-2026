@@ -15,7 +15,8 @@ const server=http.createServer(async(req,res)=>{
     if(new URL(req.url,'http://localhost').pathname==='/api/earth')return await earth(req,res);
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'Allow':'GET, HEAD'});return res.end();}
     const requestPath=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-    const target=resolve(root,'.'+(requestPath==='/'?'/index.html':requestPath));
+    const route=['/proyecto','/ruta'].includes(requestPath)?requestPath+'.html':requestPath;
+    const target=resolve(root,'.'+(route==='/'?'/index.html':route));
     if(!target.startsWith(root+sep)){res.writeHead(403);return res.end('Acceso fuera del sitio.');}
     const bytes=await readFile(target);
     res.writeHead(200,{'Content-Type':mime[extname(target)]||'application/octet-stream','Content-Length':bytes.length,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});

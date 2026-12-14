@@ -1,0 +1,104 @@
+[
+  {
+    "id": "01",
+    "title": "Hacer confiable la demo",
+    "items": [
+      {
+        "id": "archive",
+        "title": "Mantener un caso real disponible sin conexión a ORNL",
+        "accept": "Abrir el Chaco, cambiar NDVI por EVI y recuperar el valor, la cobertura y el comprobante de cualquier fecha.",
+        "done": true
+      },
+      {
+        "id": "recovery",
+        "title": "Recuperar la descarga global en vivo",
+        "accept": "Registrar el error de ORNL desde dos redes. Validar un proveedor alternativo o restablecer el servicio. Comparar fechas, píxeles, calidad y unidades con el archivo antes de habilitarlo.",
+        "done": false
+      },
+      {
+        "id": "scale",
+        "title": "Validar el histórico en una zona extensa",
+        "accept": "Procesar las 253 fechas en el rectángulo de 1.009 km². Publicar tiempos, bloques pendientes y fechas aceptadas. Hoy solo se verificó una fecha en esa superficie.",
+        "done": false
+      },
+      {
+        "id": "limits",
+        "title": "Estimar el costo antes de consultar",
+        "accept": "Mostrar bloques, solicitudes previstas y límites antes de iniciar. Probar que una selección fuera de rango se rechaza sin llamadas externas.",
+        "done": false
+      },
+      {
+        "id": "smoke",
+        "title": "Automatizar las pruebas de publicación",
+        "accept": "Ejecutar las pruebas en cada cambio. Abrir el caso en móvil y escritorio, cambiar de índice y verificar el CSV sin consultar NASA en vivo.",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "02",
+    "title": "Demostrar rigor científico",
+    "items": [
+      {
+        "id": "season",
+        "title": "Distinguir señal, cobertura y referencia",
+        "accept": "Reproducir 253 fechas, 210 aptas y 205 anomalías comparables. Conservar los huecos y enlazar la consulta por fecha.",
+        "done": true
+      },
+      {
+        "id": "reference",
+        "title": "Contrastar el recorte con otra herramienta",
+        "accept": "Comparar tres áreas con un cálculo independiente en QGIS o Python. Publicar diferencias de superficie, bordes y NDVI con tolerancias justificadas.",
+        "done": false
+      },
+      {
+        "id": "footprint",
+        "title": "Evaluar una máscara espacial constante",
+        "accept": "Comparar la serie actual con una que conserve los mismos píxeles válidos. Documentar la superficie perdida y los cambios de pendiente antes de habilitar inferencia.",
+        "done": false
+      },
+      {
+        "id": "contrast",
+        "title": "Agregar un segundo caso reproducible",
+        "accept": "Archivar una zona de otro ecosistema con sus comprobantes y calidad. Explicar qué comparaciones entre zonas serían válidas.",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "title": "Convertirlo en un caso de portfolio",
+    "items": [
+      {
+        "id": "story",
+        "title": "Contar el problema con datos explorables",
+        "accept": "Presentar la pregunta, una visualización interactiva, el resultado y los límites en una ruta pública enlazada al explorador.",
+        "done": true
+      },
+      {
+        "id": "ux",
+        "title": "Probarlo con cinco personas",
+        "accept": "Pedir que encuentren la mayor anomalía y expliquen qué significa. Publicar resultados anónimos, errores y cambios de diseño. No atribuir impacto sin evidencia.",
+        "done": false
+      },
+      {
+        "id": "a11y",
+        "title": "Auditar accesibilidad y rendimiento",
+        "accept": "Documentar una prueba de teclado, lector de pantalla, contraste y zoom al 200 %. Medir la carga móvil antes y después de optimizar.",
+        "done": false
+      },
+      {
+        "id": "roles",
+        "title": "Mostrar el aporte individual",
+        "accept": "Emi y Tomi documentan sus contribuciones reales, con cambios enlazados, una decisión técnica y una limitación que resolvió cada uno.",
+        "done": false
+      },
+      {
+        "id": "pitch",
+        "title": "Grabar una demo breve y sumar inglés",
+        "accept": "Publicar un recorrido subtitulado de 30 segundos. Mostrar pregunta, anomalía y limitación. Enlazar el video y un resumen en inglés desde GitHub.",
+        "done": false
+      }
+    ]
+  }
+]

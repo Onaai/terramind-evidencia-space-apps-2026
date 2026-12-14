@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 let site=null,climate=null,vegetation=null,receipts=[],result=null,chart=null,mode='series',controller=null,generation=0,map,marker;
 let selectedName='Gran Chaco · Argentina';
 const cache=new Map(),requestCache=new Map();
-let lastJob=null;
+let lastJob=null,focusDate=null;
 const label={temp:'Temperatura',precip:'Precipitación',ndvi:'NDVI',evi:'EVI'};
 const climateVariable=()=>['temp','precip'].includes($('indicator').value);
 function status(message,error=false,target='status'){$(target).textContent=message;$(target).classList.toggle('error',error);}
@@ -132,6 +132,7 @@ $('indicator').addEventListener('change',()=>{controller?.abort();generation++;b
 for(const id of ['start','end','quality'])$(id).addEventListener('change',render);
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>{const selected=x===b;x.classList.toggle('active',selected);x.setAttribute('aria-pressed',String(selected));});render();}));
 function render(){
+  $('shared').textContent='';
   if(!site)return;const variable=$('indicator').value,isClimate=climateVariable(),start=Number($('start').value),end=Number($('end').value);
   $('quality-label').hidden=isClimate;
   if(start>end){$('analysis').hidden=true;result=null;status('El año inicial debe ser menor o igual al final.',true,'source-status');return;}
@@ -149,17 +150,32 @@ function render(){
   }
   coverageStrip(result,!!site.area,variable);
   const significance=trend.eligible?(trend.significant?'Señal exploratoria':'Sin evidencia concluyente'):'Evidencia insuficiente';
-  const items=[['Qué medimos',label[variable],isClimate?'Serie mensual 2015–2025; elegí el período que querés revisar.':'Verdor de la vegetación. No diagnostica pérdida de bosque.'],['Dónde',site.area?`${fmt(areaKm2(site.area),2)} km²`:`${site.lat}°, ${site.lon}°`,site.area?`Toda la zona delimitada · ${isClimate?climate[0].cells:vegetation[0]?.cells??0} ${isClimate?'celdas':'intersecciones píxel/bloque'}. Promedio de superficie válida.`:isClimate?'Una celda de grilla 0,5° × 0,625° nominales.':'Una celda MODIS de 250 m nominales.'],['Cuánto',Number.isFinite(trend.slope)?`${fmt(trend.slope,3)} ${unit}/año`:'No estimable','Pendiente de Sen sobre resúmenes anuales aptos.'],['¿Es significativo?',significance,trend.eligible?`p = ${formatP(trend.pValue)} · ${trend.n} años aptos. Exploratorio, sin ajuste por múltiples consultas.`:trend.reason]];
+  const items=[['Qué medimos',label[variable],isClimate?'Serie mensual 2015–2025; elegí el período que querés revisar.':'Verdor de la vegetación. No diagnostica pérdida de bosque.'],['Dónde',site.area?`${fmt(areaKm2(site.area),2)} km²`:`${site.lat}°, ${site.lon}°`,site.area?`Toda la zona delimitada · ${isClimate?climate[0].cells:vegetation[0]?.cells??0} ${isClimate?'celdas':'intersecciones píxel/bloque'}. Promedio de superficie válida.`:isClimate?'Una celda de grilla 0,5° × 0,625° nominales.':'Una celda MODIS de 250 m nominales.'],['Cuánto',Number.isFinite(trend.slope)?`${fmt(trend.slope,isClimate?3:6)} ${unit}/año`:'No estimable','Pendiente de Sen sobre resúmenes anuales aptos.'],['¿Es significativo?',significance,trend.eligible?`p = ${formatP(trend.pValue)} · ${trend.n} años aptos. Exploratorio, sin ajuste por múltiples consultas.`:trend.reason]];
   $('findings').innerHTML=items.map(([title,value,note])=>`<article class="finding"><span>${esc(title)}</span><strong>${esc(value)}</strong><p>${esc(note)}</p></article>`).join('');
   document.querySelector('.chart-key').innerHTML=mode==='annual'?'<span>━━ Resumen anual apto</span><span>┄ Pendiente de Sen</span><span>× Año no apto</span>':mode==='anomaly'?'<span>Verde: sobre la referencia</span><span>Ámbar: bajo la referencia</span><span>× Ausente o excluido</span>':'<span>━━ Valores aceptados</span><span>┄ Referencia 2015–2020</span><span>× Ausente o excluido</span>';
   $('chart-source').textContent=source;$('global-chart-heading').textContent=`${label[variable]} · ${site.area?'promedio zonal · ':''}${start}–${end}`;
-  chart=renderChart($('chart'),result,mode,{description:`${source}. ${site.area?'Promedio ponderado de toda la zona seleccionada':'Consulta puntual en '+site.lat+', '+site.lon}. ${start}–${end}. Huecos conservados.`,onFocus:row=>{$('readout').textContent=`${row.date} · ${fmt(row.displayValue,variable==='precip'?1:3)} ${unit}${row.accepted?'':' · Ausente o excluido'}${mode==='anomaly'?' de anomalía':''}${site.area&&mode!=='annual'?' · cobertura espacial '+fmt(100*(row.coverage??row[variable+'Coverage']??0),1)+'%':''}`;}});
-  $('cursor').max=Math.max(0,chart.rows.length-1);$('cursor').value='0';chart.focus(0);
+  chart=renderChart($('chart'),result,mode,{description:`${source}. ${site.area?'Promedio ponderado de toda la zona seleccionada':'Consulta puntual en '+site.lat+', '+site.lon}. ${start}–${end}. Huecos conservados.`,onFocus:(row,i)=>{$('cursor').value=String(i);$('readout').textContent=`${row.date} · ${fmt(row.displayValue,variable==='precip'?1:3)} ${unit}${row.accepted?'':' · Ausente o excluido'}${mode==='anomaly'?' de anomalía':''}${site.area&&mode!=='annual'?' · cobertura espacial '+fmt(100*(row.coverage??row[variable+'Coverage']??0),1)+'%':''}`;}});
+  $('cursor').max=Math.max(0,chart.rows.length-1);const selected=Math.max(0,chart.rows.findIndex(r=>r.date===focusDate));chart.focus(selected);focusDate=null;
   const sourceReceipts=receipts.filter(r=>r.kind===(isClimate?'climate':'vegetation'));
   $('professional').innerHTML=`<p><b>${esc(source)}</b><br>${esc(trend.reason)}</p><p>${isClimate?'Años aptos: doce meses válidos. Temperatura anual ponderada por días. Lluvia mensual derivada del promedio diario, anual sumada. POWER no entrega QA por observación en esta consulta.':'Filtro QA MODIS antes del análisis; años con ≥80% de cobertura nominal y presencia en los cuatro trimestres estacionales. El filtro ampliado es una prueba de sensibilidad.'} No se atribuyen causas. No se combinan celdas de diferente resolución. Lite y Pro usan el mismo cálculo y los mismos criterios de calidad.</p><p>Recuperado: ${esc(sourceReceipts[0]?.retrievedAt||'Sin fecha')} · ${sourceReceipts.length} comprobantes de origen. Hash SHA‑256 incluido en el expediente. Para MODIS se conserva el resumen y la URL reproducible; los archivos crudos se procesan en el servidor y no se incluyen en el JSON.</p><p>Fuente informada en la respuesta: ${esc(isClimate?JSON.stringify(sourceReceipts[0]?.payload?.header?.sources||[]):'MOD13Q1; conservar metadatos de cada respuesta.')}</p><p><a href="${esc(sourceReceipts[0]?.url||'#')}" target="_blank" rel="noopener">Repetir la primera consulta a NASA</a></p>`;
   if(site.area)$('professional').insertAdjacentHTML('afterbegin',`<p><b>Agregación zonal real · ${fmt(areaKm2(site.area),2)} km²</b><br>Límites: ${esc(JSON.stringify(site.area))}. Pesos de intersección por superficie. ${isClimate?'Grilla MERRA‑2 completa; si falta una celda, ese mes queda ausente. Una zona menor que una celda no aporta más detalle.':'Recorte en proyección sinusoidal MODIS; integración numérica de bordes. Umbral espacial 95%; no es cobertura de días observados. Una huella válida cambiante puede introducir sesgo: se suspende el p-valor en ese caso.'}</p>`);
   $('rows').innerHTML=result.series.map(r=>`<tr><td>${r.date}</td><td>${esc(fmt(r.value,3))}</td><td>${r.accepted?'Aceptado':esc(r.reason||'Ausente o excluido')}</td><td>${esc(fmt(r.anomaly,3))}</td><td>${site.area?fmt(100*(r.coverage??r[variable+'Coverage']??0),1)+'%':'—'}</td></tr>`).join('');
 }
+$('share').addEventListener('click',async()=>{
+  if(!site||!result)return;
+  const q=new URLSearchParams({lat:site.lat,lon:site.lon,indicador:$('indicator').value,desde:$('start').value,hasta:$('end').value,vista:mode,calidad:$('quality').value,detalle:document.documentElement.dataset.experience,fecha:chart.rows[$('cursor').value].date});
+  if(site.area)for(const k of ['south','north','west','east'])q.set(k,site.area[k]);
+  const archive=matchesChaco(site.area)&&!climateVariable();
+  if(archive)q.set('caso','chaco');
+  const url=location.origin+'/?'+q+(archive?'#results':'#explorer');
+  try{
+    await navigator.clipboard.writeText(url);
+    $('shared').textContent=archive?'Enlace al histórico y sus filtros copiado.':'Enlace a la selección y sus filtros copiado. La otra persona deberá iniciar la consulta.';
+  }catch{
+    const field=document.createElement('input');field.value=url;field.readOnly=true;field.setAttribute('aria-label','Enlace para copiar');
+    $('shared').textContent='Copiá este enlace ';$('shared').append(field);field.select();
+  }
+});
 $('cursor').addEventListener('input',()=>chart?.focus($('cursor').value));
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 $('export').addEventListener('click',()=>{if(!site||!receipts.length)return;download(`terramind-${site.lat}-${site.lon}.json`,JSON.stringify({schemaVersion:2,kind:site.area?'NASA-real-data-area-weighted-query':'NASA-real-data-point-query',site,exportedAt:new Date().toISOString(),analysis:result,limitations:[site.area?'Area-weighted grid values; spatial QA thresholds and source resolution apply':'Point query, not regional aggregation','Climate: MERRA-2, not IMERG','MODIS collection not individually verified with CMR','No causal attribution; no operational predictions'],receipts},null,2),'application/json');});
@@ -186,8 +202,23 @@ loadMap().then(()=>{
       const area=restoreBounds(initial);
       if(area){choose(area.center.lat,area.center.lon,'Zona seleccionada',true);$('preset').value='';}
     }
-    if(initial.get('caso')==='chaco'&&matchesChaco(selectedArea)){
-      $('indicator').value='ndvi';
+    const archive=initial.get('caso')==='chaco'&&matchesChaco(selectedArea);
+    const variable=initial.get('indicador');
+    if(archive||initial.has('lat')&&initial.has('lon')&&initial.has('indicador')){
+      $('indicator').value=(archive?['ndvi','evi']:['ndvi','evi','precip','temp']).includes(variable)?variable:archive?'ndvi':'temp';
+      for(const [key,id] of [['desde','start'],['hasta','end']]){
+        const year=initial.get(key);
+        if([...$(id).options].some(o=>o.value===year))$(id).value=year;
+      }
+      if($('start').value>$('end').value){$('start').value='2015';$('end').value='2025';}
+      const pro=initial.get('detalle')==='pro';
+      if(pro||initial.get('detalle')==='lite')document.querySelector(pro?'[data-experience-choice="pro"]':'[data-experience-choice="lite"]').click();
+      $('quality').value=pro&&initial.get('calidad')==='relaxed'?'relaxed':'strict';
+      const view=initial.get('vista');
+      if(['series','anomaly','annual'].includes(view))document.querySelector('[data-mode="'+view+'"]').click();
+      focusDate=initial.get('fecha');
+    }
+    if(archive){
       $('location-form').requestSubmit();
       $('results').scrollIntoView({block:'start'});
     }
