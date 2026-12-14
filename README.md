@@ -1,5 +1,11 @@
 # TerraMind Global 4 · Lite + Pro
 
+[Abrir el caso MODIS del Gran Chaco](https://terramind-global.vercel.app/?lat=-25&lon=-63&south=-25.05&north=-24.95&west=-63.05&east=-62.95&caso=chaco#results)
+
+El caso incluye los 253 compuestos reales de 2015 a 2025 para 112,06 km², archivados el 26 de noviembre de 2026 en `out/chaco-modis-v4.json`. Conserva los agregados y comprobantes SHA-256 de las respuestas de ORNL, no las imágenes originales. El filtro estricto de NDVI acepta 210 fechas. La app vuelve a calcular los indicadores al cambiar el período, la variable o la calidad. El archivo se usa únicamente para ese rectángulo exacto.
+
+El resto de las zonas requiere conexión con ORNL DAAC. Si se agotan los reintentos de dos bloques seguidos, se detienen las nuevas descargas del trabajo y se aprovechan los bloques ya guardados. Al reintentar, mantené la misma selección y el mismo navegador. No se reemplazan faltantes por valores del Chaco. Las consultas de clima utilizan NASA POWER de manera independiente.
+
 Web: https://terramind-global.vercel.app
 Código: https://github.com/Onaai/terramind-evidencia-space-apps-2026
 

@@ -28,5 +28,5 @@ export default async function handler(req,res){
   const query=Object.fromEntries(new URL(req.url,'http://localhost').searchParams);
   try{modisRequest(query);}catch(e){res.statusCode=400;return res.end(JSON.stringify({error:e.message,retryable:false}));}
   try{const result=await processModis(query);res.setHeader('Cache-Control','public, s-maxage=2592000, stale-while-revalidate=86400');res.end(JSON.stringify(result));}
-  catch(e){console.error('MODIS block failed',query.date,e.message);res.statusCode=502;res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:e.message,retryable:true}));}
+  catch(e){const message=e.message==='fetch failed'||e.name==='TimeoutError'?'No se pudo conectar con NASA ORNL DAAC.':e.message;console.error('MODIS block failed',query.date,e.cause?.code||e.message);res.statusCode=502;res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:message,retryable:true}));}
 }

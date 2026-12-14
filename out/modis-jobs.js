@@ -29,14 +29,16 @@ export function combineTiles(tileRows,area){
     row.aggregates[key]={value:coverage>=.95?weightedSum/validAreaKm2:null,coverage,validCells,weightedSum,validAreaKm2};
   }return row;
 }
-export async function runTasks(tasks,{fetchTask,read=async()=>null,write=async()=>{},signal,onProgress=()=>{},concurrency=2,delay=ms=>new Promise(r=>setTimeout(r,ms))}){
-  let next=0,done=0,reused=0;const results=new Array(tasks.length),failed=[];
+export async function runTasks(tasks,{fetchTask,read=async()=>null,write=async()=>{},signal,onProgress=()=>{},concurrency=2,stopAfterFailures=Infinity,delay=ms=>new Promise(r=>setTimeout(r,ms))}){
+  let next=0,done=0,reused=0,consecutiveFailures=0;const results=new Array(tasks.length),failed=[];
   const abort=()=>{if(signal?.aborted)throw new DOMException('Trabajo pausado','AbortError');};
   async function worker(){while(next<tasks.length){abort();const index=next++,task=tasks[index];let result=await read(task.key);abort();
     if(result)reused++;
-    else for(let attempt=0;attempt<3;attempt++){
-      try{result=await fetchTask(task,signal);abort();await write(task.key,result);break;}
-      catch(e){abort();if(e.retryable===false||attempt===2){failed.push({index,date:task.date,tile:task.tile.id,error:e.message});break;}onProgress({done,total:tasks.length,reused,failed:failed.length,retrying:task.date});await delay(1000*2**attempt);}
+    else if(consecutiveFailures>=stopAfterFailures){
+      failed.push({index,date:task.date,tile:task.tile.id,error:'Pendiente por interrupción de la fuente.'});
+    }else for(let attempt=0;attempt<3;attempt++){
+      try{result=await fetchTask(task,signal);abort();consecutiveFailures=0;await write(task.key,result);break;}
+      catch(e){abort();if(e.retryable===false||attempt===2){consecutiveFailures++;failed.push({index,date:task.date,tile:task.tile.id,error:e.message});break;}onProgress({done,total:tasks.length,reused,failed:failed.length,retrying:task.date});await delay(1000*2**attempt);}
     }
     results[index]=result??null;done++;onProgress({done,total:tasks.length,reused,failed:failed.length});
   }}

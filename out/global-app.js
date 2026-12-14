@@ -2,7 +2,8 @@ import {tasksFor,runTasks,combineTiles} from './modis-jobs.js';
 import {readBlock,writeBlock,storageAvailable} from './local-cache.js';
 import {progress,coverageStrip,saveSelection} from './global-experience.js';
 import {areaKm2,climateCells,aggregateClimate,vegetationWindow,aggregateVegetation,areaVegetationAnalysis} from './global-area.js';
-import {setupMapControls,clearArea,selectedArea} from './global-map-controls.js';
+import {matchesChaco,validateSnapshot} from './modis-snapshot.js';
+import {setupMapControls,restoreBounds,clearArea,selectedArea} from './global-map-controls.js';
 import {PRESETS,coordinates,parseClimate,parseVegetation,climateAnalysis,vegetationAnalysis} from './global-data.js';
 import {renderChart,escapeHtml as esc,formatNumber as fmt,formatP} from './evidence-charts.js';
 const $=id=>document.getElementById(id);
@@ -54,6 +55,7 @@ async function loadSource(){
   if(cache.has(key)){const saved=cache.get(key);if(kind==='climate')climate=saved.rows;else{vegetation=saved.rows;lastJob=saved.job;site.modisJob=lastJob;}receipts.push(...saved.receipts);render();return;}
   controller?.abort();const token=++generation;controller=new AbortController();const signal=controller.signal;
   $('analysis').hidden=true;result=null;busy(true);$('export').disabled=true;
+  $('job-progress').hidden=true;
   status(kind==='climate'?'Consultando once años de clima NASA POWER…':'Consultando disponibilidad MODIS. Puede demorar unos minutos…',false,'source-status');
   try{
     let rows,used=[];
@@ -71,9 +73,19 @@ async function loadSource(){
       climate=rows;
     }else{
       const plan=tasksFor(site);site.modisTiles=plan.tiles.map(t=>({id:t.id,area:t.area,window:t.window}));
-      const persistent=await storageAvailable();
+      let archive;
+      if(matchesChaco(site.area)){
+        status('Abriendo el histórico MODIS verificado del Gran Chaco…',false,'source-status');
+        const response=await fetch('./chaco-modis-v4.json',{signal});
+        if(token!==generation)return;
+        if(!response.ok)throw new Error('No se pudo abrir el histórico guardado.');
+        archive=validateSnapshot(await response.json(),site.area);
+        if(token!==generation)return;
+      }
+      const persistent=!archive&&await storageAvailable();
+      if(token!==generation)return;
       status(`Histórico 2015–2025 · ${plan.tiles.length} ${plan.tiles.length===1?'bloque espacial':'bloques espaciales'} · 253 fechas. ${persistent?'El avance queda guardado en este navegador.':'El navegador no permite guardar el avance entre sesiones.'}`,false,'source-status');
-      const outcome=await runTasks(plan.tasks,{signal,read:readBlock,write:writeBlock,
+      const outcome=archive?{results:archive.rows.map((row,i)=>({row,receipt:archive.receipts[i]})),failed:[],reused:archive.rows.length}:await runTasks(plan.tasks,{signal,read:readBlock,write:writeBlock,stopAfterFailures:2,
         fetchTask:async(task,taskSignal)=>{
           const params=new URLSearchParams({date:task.date,...(task.tile.area||{lat:site.lat,lon:site.lon})});
           const response=await fetch('/api/modis?'+params,{signal:AbortSignal.any([taskSignal,AbortSignal.timeout(55000)])});
@@ -89,17 +101,21 @@ async function loadSource(){
         const group=outcome.results.slice(i*plan.tiles.length,(i+1)*plan.tiles.length);
         if(group.every(Boolean))rows.push(site.area?combineTiles(group.map(r=>r.row),site.area):group[0].row);
       }
-      lastJob={expectedDates:253,completeDates:rows.length,failed:outcome.failed,totalBlocks:plan.tasks.length,reused:outcome.reused};site.modisJob=lastJob;
-      if(!rows.length)throw new Error('Todavía no hay una fecha con todos los bloques. Reintentá: se conservan los bloques recibidos.');
+      lastJob={archivedAt:archive?.verifiedAt,expectedDates:253,completeDates:rows.length,failed:outcome.failed,totalBlocks:plan.tasks.length,reused:outcome.reused};site.modisJob=lastJob;
+      if(!rows.length)throw new Error('No hay una fecha completa para esta zona. '+(outcome.failed[0]?.error||'La fuente no está disponible.')+' Se conserva el avance. Podés volver a intentarlo o abrir el histórico del Chaco.');
       vegetation=rows;
     }
     if(token!==generation)return;
     receipts.push(...used);cache.set(key,{rows,receipts:used,job:kind==='vegetation'?lastJob:null});if(cache.size>10)cache.delete(cache.keys().next().value);
-    status('Datos recibidos de NASA para la ubicación indicada. Las respuestas originales se incluyen en el expediente.');render();
+    status('Datos de NASA para la ubicación indicada. El modo Pro incluye los comprobantes de origen.');render();
   }catch(error){
     if(token!==generation)return;
     status(signal.aborted?'Trabajo pausado. Los bloques MODIS recibidos quedan guardados; podés retomar esta zona.':error.message,true,'source-status');
     const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar esta fuente';retry.style.marginLeft='14px';retry.addEventListener('click',loadSource);$('source-status').append(retry);
+    if(kind==='vegetation'&&!matchesChaco(site.area)){
+      const link=document.querySelector('.hero-actions a[href*="caso=chaco"]').cloneNode(true);
+      link.style.marginLeft='12px';link.style.color='inherit';$('source-status').append(link);
+    }
   }finally{if(token===generation){busy(false);$('export').disabled=!receipts.length;}}
 }
 $('location-form').addEventListener('submit',event=>{
@@ -108,6 +124,7 @@ $('location-form').addEventListener('submit',event=>{
   $('place-title').textContent=site.area?'Zona seleccionada':site.name;$('place-detail').textContent=site.area?`${fmt(areaKm2(site.area),2)} km² · promedio ponderado por superficie · 2015–2025`:`${site.lat}°, ${site.lon}° · Consulta puntual · 2015–2025`;
   $('results').hidden=false;marker?.setLatLng([site.lat,site.lon]);
   const query=new URLSearchParams({lat:site.lat,lon:site.lon});if(site.area)for(const k of ['south','north','west','east'])query.set(k,site.area[k]);history.replaceState(null,'',`?${query}#explorer`);saveSelection(query);
+  if(matchesChaco(site.area)&&!climateVariable()){query.set('caso','chaco');history.replaceState(null,'','?'+query+'#results');}
   loadSource();
 });
 $('cancel').addEventListener('click',()=>controller?.abort());
@@ -127,7 +144,7 @@ function render(){
   const trend=result.trend;if(site.area)trend.warning='Inferencia exploratoria del promedio zonal; no demuestra causalidad.';
   if(site.area)status(isClimate?`Promedio zonal de ${climate[0].cells} celdas MERRA‑2, ponderadas por su intersección con ${fmt(areaKm2(site.area),2)} km². Cada mes exige 100% de cobertura. Lluvia en mm medios del área, no suma de celdas.`:`Promedio zonal MODIS de ${vegetation[0]?.cells??0} intersecciones píxel/bloque. QA por píxel; cada fecha exige ≥95% del área válida. Los píxeles excluidos no se rellenan. ${result.quality.accepted}/${result.quality.total} fechas aptas.`,false,'source-status');
   if(!isClimate&&lastJob){
-    const note=document.createElement('p');note.textContent=`Histórico: ${lastJob.completeDates}/253 fechas completas · ${lastJob.totalBlocks} bloques de descarga. Los bloques espaciales pueden compartir píxeles de borde, pero sus pesos no se superponen.`;$('source-status').append(note);
+    const note=document.createElement('p');note.textContent=(lastJob.archivedAt?'Archivo NASA · Gran Chaco · descargado el '+new Date(lastJob.archivedAt).toLocaleDateString('es-AR',{timeZone:'UTC'})+'. ':'')+`Histórico: ${lastJob.completeDates}/253 fechas completas · ${lastJob.totalBlocks} bloques de descarga. Los bloques espaciales pueden compartir píxeles de borde, pero sus pesos no se superponen.`;$('source-status').append(note);
     if(lastJob.failed.length){const retry=document.createElement('button');retry.textContent=`Completar ${lastJob.failed.length} bloques pendientes`;retry.onclick=()=>{vegetation=null;cache.delete(JSON.stringify([site.lat,site.lon,site.area,'vegetation']));loadSource();};$('source-status').append(retry);$('source-status').classList.add('error');}
   }
   coverageStrip(result,!!site.area,variable);
@@ -162,4 +179,17 @@ async function loadMap(){
 }
 const initial=new URLSearchParams(location.search);
 if(initial.has('lat')&&initial.has('lon'))try{choose(initial.get('lat'),initial.get('lon'));$('preset').value='';}catch(e){status(e.message,true);}
-loadMap();
+loadMap().then(()=>{
+  if(site)return;
+  try{
+    if(!selectedArea){
+      const area=restoreBounds(initial);
+      if(area){choose(area.center.lat,area.center.lon,'Zona seleccionada',true);$('preset').value='';}
+    }
+    if(initial.get('caso')==='chaco'&&matchesChaco(selectedArea)){
+      $('indicator').value='ndvi';
+      $('location-form').requestSubmit();
+      $('results').scrollIntoView({block:'start'});
+    }
+  }catch(e){status(e.message,true);}
+});

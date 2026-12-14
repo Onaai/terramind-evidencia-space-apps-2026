@@ -1,5 +1,11 @@
 import {areaFromCorners,wrapLongitude} from './global-geography.js';
 export let selectedArea=null;
+export function restoreBounds(params){
+  const keys=['south','north','west','east'];
+  if(!keys.every(k=>params.has(k)&&params.get(k).trim()))return null;
+  selectedArea=areaFromCorners({lat:Number(params.get('south')),lng:Number(params.get('west'))},{lat:Number(params.get('north')),lng:Number(params.get('east'))});
+  return selectedArea;
+}
 let rectangle,activeMap,draw=false,first=null;
 const $=id=>document.getElementById(id);
 export function clearArea(){selectedArea=null;first=null;draw=false;if(rectangle){rectangle.remove();rectangle=null;}if($('area-status'))$('area-status').textContent='Arrastrá para recorrer el mapa. Tocá un punto para ubicar la consulta.';if($('load'))$('load').textContent='Consultar punto seleccionado';if($('draw-area')){$('draw-area').textContent='Delimitar zona';$('draw-area').setAttribute('aria-pressed','false');}}
