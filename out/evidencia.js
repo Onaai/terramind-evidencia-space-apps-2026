@@ -1,6 +1,6 @@
 import {pilotReport,auditCSV} from './evidence-report.js';
 const $=id=>document.getElementById(id);
-const fmt=(n,d=0)=>Number.isFinite(n)?n.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,(m,i,s)=>s.indexOf(',')>=0&&i>s.indexOf(',')?'':'.'):'—';
+const fmt=(n,d=0)=>Number.isFinite(n)?n.toLocaleString('es-AR',{useGrouping:'always',minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const percent=n=>fmt(n*100,1)+' %';
 const fetchJSON=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r.json();};
 let modis,rain,areas,report,year=2015;
@@ -17,7 +17,7 @@ function render(quality){
   const q=report.modis.quality,d=report.rain.quality;
   for(const b of document.querySelectorAll('[data-quality]'))b.setAttribute('aria-pressed',String(b.dataset.quality===quality));
   $('numbers').replaceChildren();
-  for(const [value,label] of [[fmt(d.dailyValid),'días con lluvia estimada'],[q.present,'intervalos MODIS'],[q.accepted,'aptos para NDVI'],[percent(q.coverage),'cobertura temporal NDVI']]){
+  for(const [value,label] of [[fmt(d.dailyValid),'registros diarios de lluvia'],[q.present,'intervalos MODIS'],[q.accepted,'aptos para NDVI'],[percent(q.coverage),'cobertura temporal NDVI']]){
     const item=document.createElement('div'),number=document.createElement('b');number.textContent=value;
     item.append(number,label);$('numbers').append(item);
   }
