@@ -1,3 +1,4 @@
+import {requestPlan,describePlan} from './request-plan.js';
 import {tasksFor,runTasks,combineTiles} from './modis-jobs.js';
 import {readBlock,writeBlock,storageAvailable} from './local-cache.js';
 import {progress,coverageStrip,saveSelection} from './global-experience.js';
@@ -14,20 +15,31 @@ let lastJob=null,focusDate=null;
 const label={temp:'Temperatura',precip:'Precipitación',ndvi:'NDVI',evi:'EVI'};
 const climateVariable=()=>['temp','precip'].includes($('indicator').value);
 function status(message,error=false,target='status'){$(target).textContent=message;$(target).classList.toggle('error',error);}
-function busy(value){$('load').disabled=value;$('cancel').hidden=!value;$('load').classList.toggle('working',value);$('load').setAttribute('aria-busy',String(value));}
+function updatePlan(){
+  try{
+    const point=coordinates($('latitude').value,$('longitude').value);
+    $('plan').textContent=describePlan(requestPlan({...point,area:selectedArea},$('before').value));
+    $('plan').classList.remove('error');$('load').disabled=$('load').classList.contains('working');
+    return true;
+  }catch(error){
+    $('plan').textContent=error.message;$('plan').classList.add('error');$('load').disabled=true;return false;
+  }
+}
+$('before').addEventListener('change',updatePlan);
+function busy(value){$('load').disabled=value||$('plan').classList.contains('error');$('cancel').hidden=!value;$('load').classList.toggle('working',value);$('load').setAttribute('aria-busy',String(value));}
 function invalidate(){generation++;controller?.abort();controller=null;busy(false);site=null;result=null;climate=null;vegetation=null;receipts=[];lastJob=null;$('job-progress').hidden=true;$('results').hidden=true;$('analysis').hidden=true;}
 function choose(lat,lon,name='Coordenadas personalizadas',keepArea=false){
   if(!keepArea)clearArea();selectedName=name;
   invalidate();const point=coordinates(lat,lon);$('latitude').value=point.lat;$('longitude').value=point.lon;
   $('selection').textContent=`${name} · ${point.lat}, ${point.lon}`;
-  if(marker)marker.setLatLng([point.lat,point.lon]);
+  if(marker)marker.setLatLng([point.lat,point.lon]);updatePlan();
   $('load').textContent=selectedArea?'Analizar zona seleccionada':'Consultar punto seleccionado';
   status(selectedArea?'Zona elegida. La consulta calculará un promedio de sus celdas, ponderado por superficie.':'Ubicación elegida. Consultá NASA para cargar la evidencia de este punto.');
 }
 PRESETS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;$('preset').append(o);});$('preset').value='0';
 for(let y=2015;y<=2025;y++)for(const id of ['start','end']){const o=document.createElement('option');o.value=y;o.textContent=y;$(id).append(o);}$('end').value='2025';
 $('preset').addEventListener('change',()=>{const p=PRESETS[$('preset').value];if(p){choose(p.lat,p.lon,p.name);map?.setView([p.lat,p.lon],4);}});
-for(const id of ['latitude','longitude'])$(id).addEventListener('input',()=>{invalidate();clearArea();selectedName='Punto personalizado';$('preset').value='';$('selection').textContent='Coordenadas modificadas · consulta pendiente';status('Consultá de nuevo para analizar las coordenadas ingresadas.');});
+for(const id of ['latitude','longitude'])$(id).addEventListener('input',()=>{invalidate();clearArea();updatePlan();selectedName='Punto personalizado';$('preset').value='';$('selection').textContent='Coordenadas modificadas · consulta pendiente';status('Consultá de nuevo para analizar las coordenadas ingresadas.');});
 async function get(kind,params,signal){
   const url='/api/earth?'+new URLSearchParams({kind,lat:site.lat,lon:site.lon,...params});
   if(requestCache.has(url))return requestCache.get(url);
@@ -113,13 +125,13 @@ async function loadSource(){
     status(signal.aborted?'Trabajo pausado. Los bloques MODIS recibidos quedan guardados; podés retomar esta zona.':error.message,true,'source-status');
     const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar esta fuente';retry.style.marginLeft='14px';retry.addEventListener('click',loadSource);$('source-status').append(retry);
     if(kind==='vegetation'&&!archiveFor(site.area)){
-      const link=document.querySelector('.hero-actions a[href*="caso=chaco"]').cloneNode(true);
+      const link=document.createElement('a');link.href='/proyecto';link.textContent='Ver los casos archivados ↗';
       link.style.marginLeft='12px';link.style.color='inherit';$('source-status').append(link);
     }
   }finally{if(token===generation){busy(false);$('export').disabled=!receipts.length;}}
 }
 $('location-form').addEventListener('submit',event=>{
-  event.preventDefault();let point;try{point=coordinates($('latitude').value,$('longitude').value);}catch(e){status(e.message,true);return;}
+  event.preventDefault();if(!updatePlan())return;$('indicator').value=$('before').value;let point;try{point=coordinates($('latitude').value,$('longitude').value);}catch(e){status(e.message,true);return;}
   invalidate();site={...point,name:PRESETS[$('preset').value]?.name||selectedName,area:selectedArea?structuredClone(selectedArea):null};
   $('place-title').textContent=site.area?'Zona seleccionada':site.name;$('place-detail').textContent=site.area?`${fmt(areaKm2(site.area),2)} km² · promedio ponderado por superficie · 2015–2025`:`${site.lat}°, ${site.lon}° · Consulta puntual · 2015–2025`;
   $('results').hidden=false;marker?.setLatLng([site.lat,site.lon]);
@@ -128,7 +140,7 @@ $('location-form').addEventListener('submit',event=>{
   loadSource();
 });
 $('cancel').addEventListener('click',()=>controller?.abort());
-$('indicator').addEventListener('change',()=>{controller?.abort();generation++;busy(false);$('analysis').hidden=true;result=null;loadSource();});
+$('indicator').addEventListener('change',()=>{$('before').value=$('indicator').value;updatePlan();controller?.abort();generation++;busy(false);$('analysis').hidden=true;result=null;loadSource();});
 for(const id of ['start','end','quality'])$(id).addEventListener('change',render);
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>{const selected=x===b;x.classList.toggle('active',selected);x.setAttribute('aria-pressed',String(selected));});render();}));
 function render(){
@@ -201,6 +213,7 @@ async function loadMap(){
     setupMapControls(L,map,choose);
   }catch{$('world-map').innerHTML='<p class="map-failure">No se pudo cargar el mapa. Usá las coordenadas o los lugares de ejemplo para consultar NASA.</p>';}
 }
+updatePlan();
 const initial=new URLSearchParams(location.search);
 if(initial.has('lat')&&initial.has('lon'))try{choose(initial.get('lat'),initial.get('lon'));$('preset').value='';}catch(e){status(e.message,true);}
 loadMap().then(()=>{
@@ -226,6 +239,7 @@ loadMap().then(()=>{
       if(['series','anomaly','annual'].includes(view))document.querySelector('[data-mode="'+view+'"]').click();
       focusDate=initial.get('fecha');
     }
+    $('before').value=$('indicator').value;updatePlan();
     if(archive){
       $('location-form').requestSubmit();
       $('results').scrollIntoView({block:'start'});

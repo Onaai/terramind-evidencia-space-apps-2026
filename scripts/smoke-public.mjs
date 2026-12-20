@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const base=new URL(process.argv[2]||'https://terramind-global.vercel.app/');
 assert.ok(base.protocol==='https:'||base.hostname==='127.0.0.1');
-for(const path of ['/','/proyecto','/ruta','/global-methodology.html']){
+for(const path of ['/','/proyecto','/ruta','/evidencia','/global-methodology.html']){
  const response=await fetch(new URL(path,base),{signal:AbortSignal.timeout(12000)});
  assert.equal(response.status,200,path);assert.match(await response.text(),/TerraMind/);
 }

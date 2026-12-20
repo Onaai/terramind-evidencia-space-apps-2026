@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-const storageKey='terramind-ruta-v2';
+const storageKey='terramind-ruta-v3';
 let stages,items,filter='all',entries=[];
 function noStorage(){$('storage').textContent='El almacenamiento no está disponible. Descargá la lista antes de cerrar esta página.';}
 function refresh(){
@@ -13,7 +13,7 @@ function refresh(){
 function mount(){
   let saved={};
   try{
-    const previous=JSON.parse(localStorage.getItem('terramind-ruta-v1'))??{};
+    const previous=JSON.parse(localStorage.getItem('terramind-ruta-v2')||localStorage.getItem('terramind-ruta-v1'))??{};
     saved=JSON.parse(localStorage.getItem(storageKey))??Object.fromEntries(items.filter(t=>!t.done&&previous[t.id]).map(t=>[t.id,true]));
   }catch{noStorage();}
   for(const stage of stages){

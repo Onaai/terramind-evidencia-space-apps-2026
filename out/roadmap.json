@@ -24,8 +24,8 @@
       {
         "id": "limits",
         "title": "Estimar el costo antes de consultar",
-        "accept": "Mostrar bloques, solicitudes previstas y límites antes de iniciar. Probar que una selección fuera de rango se rechaza sin llamadas externas.",
-        "done": false
+        "accept": "El selector anticipa el número de celdas o bloques, las solicitudes de la aplicación y los límites. Un control de navegador verifica que no se consulta la API si MODIS excede la superficie permitida.",
+        "done": true
       },
       {
         "id": "smoke",
@@ -54,8 +54,8 @@
       {
         "id": "footprint",
         "title": "Evaluar una máscara espacial constante",
-        "accept": "Comparar la serie actual con una que conserve los mismos píxeles válidos. Documentar la superficie perdida y los cambios de pendiente antes de habilitar inferencia.",
-        "done": false
+        "accept": "Se comparó la superficie válida por fecha con los mismos píxeles en todas las fechas aptas. El Chaco amplio conserva 576,16 km². Solo cuatro años permiten comparar pendientes. La inferencia sigue suspendida.",
+        "done": true
       },
       {
         "id": "contrast",

@@ -20,6 +20,10 @@
     {
       "source": "/ruta",
       "destination": "/ruta.html"
+    },
+    {
+      "source": "/evidencia",
+      "destination": "/evidencia.html"
     }
   ]
 }

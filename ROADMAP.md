@@ -6,7 +6,7 @@
 
 El motor consulta Terra MOD13Q1.061 sin depender de ORNL. Se verificaron dos históricos nuevos, de 1.008,53 km² y 119,06 km². Cada uno incluye un compuesto de la misma colección con un procesamiento previo. [Evidencia y reproducción](VALIDATION-V5.md).
 
-El próximo hito es estimar el trabajo antes de consultar, evaluar la máscara espacial constante y probar la experiencia con usuarios. El límite de 5.000 km² es de diseño. No se ha probado un histórico de esa extensión.
+[El informe del piloto](https://terramind-global.vercel.app/evidencia) muestra los datos, las exclusiones y la prueba de superficie constante. El próximo hito es evaluar accesibilidad y hacer pruebas con personas ajenas al equipo. El límite de 5.000 km² es de diseño. No se ha probado un histórico de esa extensión.
 
 ## 01 · Hacer confiable la demo
 
@@ -19,8 +19,8 @@ El próximo hito es estimar el trabajo antes de consultar, evaluar la máscara e
 - [x] **Validar el histórico en una zona extensa**  
   Se recuperaron las 253 fechas de 1.008,53 km² en el Chaco. Pasaron el filtro estricto 199 fechas y quedaron 188 anomalías comparables por índice.
 
-- [ ] **Estimar el costo antes de consultar**  
-  Mostrar bloques, solicitudes previstas y límites antes de iniciar. Probar que una selección fuera de rango se rechaza sin llamadas externas.
+- [x] **Estimar el costo antes de consultar**  
+  El selector anticipa el número de celdas o bloques, las solicitudes de la aplicación y los límites. Un control de navegador verifica que no se consulta la API si MODIS excede la superficie permitida.
 
 - [x] **Automatizar las pruebas de publicación**  
   Vercel exige las pruebas de datos antes de publicar. GitHub Actions comprueba la navegación de escritorio y móvil y la descarga de CSV sin depender de servicios externos.
@@ -33,8 +33,8 @@ El próximo hito es estimar el trabajo antes de consultar, evaluar la máscara e
 - [x] **Contrastar el recorte con otra herramienta**  
   Python y Shapely verificaron las 253 fechas en tres rectángulos. Ambos motores coincidieron en las exclusiones. La diferencia máxima en los índices fue inferior a 0,000000008.
 
-- [ ] **Evaluar una máscara espacial constante**  
-  Comparar la serie actual con una que conserve los mismos píxeles válidos. Documentar la superficie perdida y los cambios de pendiente antes de habilitar inferencia.
+- [x] **Evaluar una máscara espacial constante**  
+  Se comparó la superficie válida por fecha con los mismos píxeles en todas las fechas aptas. El Chaco amplio conserva 576,16 km². Solo cuatro años permiten comparar pendientes. La inferencia sigue suspendida.
 
 - [x] **Agregar un segundo caso reproducible**  
   El caso de Brasilia cubre 119,06 km². Se recuperaron las 253 fechas. Se muestran la calidad y los límites de la comparación entre zonas.

@@ -12,3 +12,6 @@ body{background:var(--bg);color:var(--text)}header{background:var(--surface);pad
 .share-tools{display:flex;flex-wrap:wrap;gap:8px}#shared{overflow-wrap:anywhere;color:var(--muted);font-size:14px}#shared:not(:empty){margin:12px 0}header nav{flex-wrap:wrap}header nav a{white-space:nowrap}
 @media(max-width:740px){header nav{gap:9px}.share-tools button{font-size:13px;padding:9px}.hero-actions{flex-wrap:wrap}}
 .earth-orbit span{background:transparent url(./orbit.svg) center/contain no-repeat;box-shadow:0 0 38px #b8d8a21f}
+
+.proof{text-decoration:none;align-items:start}.proof b{font-size:clamp(21px,2.1vw,33px);letter-spacing:-1px;line-height:1.1;margin:7px 0}.proof small{font-size:13px;letter-spacing:normal;text-transform:none}.proof:hover b{color:var(--accent)}.proof span{line-height:1.45}.estimate{border-top:1px solid var(--line);padding-top:12px}.estimate b,.estimate small,.estimate output{display:block}.estimate output{font-weight:500;font-size:14px;color:var(--text);margin:5px 0;line-height:1.45}.estimate small{font-size:12px}.estimate output.error{color:#be6339}.location-grid .hint.estimate{margin:0}
+@media(max-width:740px){.proof span{padding-left:9px;font-size:9px;letter-spacing:1px}.proof small{font-size:12px}.proof b{font-size:22px}.hero h1{font-size:clamp(34px,8.7vw,48px)}}

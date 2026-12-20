@@ -1,8 +1,18 @@
-# TerraMind Global 5
+# TerraMind Global 5.1
 
-[Explorador](https://terramind-global.vercel.app/) · [Casos de estudio](https://terramind-global.vercel.app/proyecto) · [Validación reproducible](VALIDATION-V5.md) · [Hoja de ruta](ROADMAP.md) · [Pruebas automáticas](https://github.com/Onaai/terramind-evidencia-space-apps-2026/actions)
+[Ver la evidencia del piloto](https://terramind-global.vercel.app/evidencia) · [Explorador](https://terramind-global.vercel.app/) · [Casos de estudio](https://terramind-global.vercel.app/proyecto) · [Validación reproducible](VALIDATION-V5.md) · [Hoja de ruta](ROADMAP.md) · [Pruebas automáticas](https://github.com/Onaai/terramind-evidencia-space-apps-2026/actions)
 
 **¿Qué parte de una señal satelital podemos interpretar con confianza?** TerraMind permite seleccionar un área, comparar clima y verdor con su referencia estacional y revisar la procedencia de cada valor. Proyecto de Emi y Tomi, desarrollado con asistencia de IA. Sin afiliación institucional con NASA.
+
+## Qué procesamos y qué se descartó
+
+En el piloto puntual de 25° S y 63° O se procesaron **4.018 registros diarios UTC de precipitación GPM IMERG** de 2015 a 2025. Los 132 meses tienen todos sus días. Para el píxel MODIS de esa coordenada se recibieron **253 compuestos**. El filtro estricto aceptó **238** para NDVI y excluyó **15**. Esos 238 intervalos representan 3.781 días nominales de 4.018, una cobertura del 94,1 %. El filtro ampliado acepta 244 y excluye 9. El informe recalcula los resultados y permite bajar cada decisión en CSV.
+
+El análisis zonal impone además un 95 % de superficie válida por fecha. El núcleo del Chaco conserva 210 fechas y la zona amplia conserva 199. [Prueba de superficie constante](FOOTPRINT.md) · [Datos diarios](DATA_PRECIPITATION.md) · [Pruebas del piloto](VALIDATION-EVIDENCIA.md).
+
+## In English
+
+TerraMind is a reproducible environmental data explorer. The [pilot audit](https://terramind-global.vercel.app/evidencia) examines 4,018 daily IMERG precipitation records and 253 MODIS composites at one location in Argentina. Strict quality controls retained 238 vegetation observations. The application exposes rejected dates and compares changing versus fixed spatial coverage before interpreting regional trends. GitHub Actions tests the calculations and browser flows on mobile and desktop.
 
 ## Tres recorridos
 

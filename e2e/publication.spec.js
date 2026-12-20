@@ -45,3 +45,31 @@ for(const [zone,n,expected] of [['grande',199,'2022-12-03'],['brasilia',138,'202
     await expect(page.locator('#source-status')).toContainText('procesamiento anterior');
   });
 }
+
+test('El informe explica exclusiones, alterna QA, conserva el año y exporta los 253 intervalos',async({page})=>{
+  await page.goto('/evidencia');
+  await expect(page.locator('#numbers')).toContainText('4.018');
+  await expect(page.locator('#numbers')).toContainText('238');
+  await expect(page.locator('#years button')).toHaveCount(11);
+  await page.locator('[data-year="2016"]').click();
+  await expect(page.locator('#year-detail')).toContainText('366 de 366');
+  await page.locator('#show-dates').click();
+  await expect(page.locator('#reasons tr')).toHaveCount(15);
+  await page.locator('[data-quality="relaxed"]').click();
+  await expect(page.locator('#numbers')).toContainText('244');
+  await expect(page.locator('#reasons tr')).toHaveCount(9);
+  await expect(page.locator('#year-detail')).toContainText('2016');
+  await page.locator('[data-area="brasilia"]').click();
+  await expect(page.locator('#fixed-result')).toContainText('Ningún año');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+  expect((await readFile(await download.path(),'utf8')).trim().split(/\r?\n/)).toHaveLength(254);
+});
+test('La estimación rechaza una zona MODIS demasiado extensa antes de consultar',async({page})=>{
+  let requests=0;
+  page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))requests++;});
+  await page.goto('/?lat=-25&lon=-63&south=-26&north=-24&west=-64&east=-62&indicador=ndvi');
+  await expect(page.locator('#plan')).toContainText('5.000');
+  await expect(page.locator('#load')).toBeDisabled();
+  expect(requests).toBe(0);
+});
