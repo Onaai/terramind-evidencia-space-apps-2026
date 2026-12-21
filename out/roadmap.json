@@ -88,10 +88,10 @@
         "done": false
       },
       {
-        "id": "roles",
-        "title": "Mostrar el aporte individual",
-        "accept": "Emi y Tomi documentan sus contribuciones reales, con cambios enlazados, una decisión técnica y una limitación que resolvió cada uno.",
-        "done": false
+        "id": "authorship",
+        "title": "Documentar la autoría individual",
+        "accept": "Emi figura como único autor y desarrollador. La documentación distingue sus decisiones, las fuentes externas y la asistencia de IA.",
+        "done": true
       },
       {
         "id": "pitch",

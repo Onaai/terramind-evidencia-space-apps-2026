@@ -169,3 +169,22 @@ test('Dos ofertas OMI se comparan sin completar alquiler ni gastos ficticios',as
  await expect(page.locator('#rent1')).toHaveValue('');
  await expect(page.locator('#cost0')).toHaveValue('');
 });
+
+test('Guía opcional, navegación y ejemplo sin tocar la cartera',async({page})=>{
+ await page.goto('/campos');
+ await expect(page.locator('#guide')).toBeHidden();
+ await page.locator('#guide-button').click();
+ await page.locator('#guide-prices').click();
+ await expect(page.locator('#zone')).toBeFocused();
+ await page.locator('#guide-button').click();
+ await page.locator('#guide-parcel').click();
+ await expect(page.locator('#lat')).toBeFocused();
+ await expect(page.locator('#saved')).toContainText('0');
+ await page.locator('#guide-button').click();
+ await expect(page.locator('#guide')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.locator('#guide-compare').click();
+ await expect(page.locator('#listing')).toContainText('148222');
+ await expect(page.locator('#listingB')).toContainText('148016');
+ await expect(page.locator('#rent1')).toHaveValue('');
+});

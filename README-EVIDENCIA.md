@@ -1,6 +1,6 @@
 # TerraMind Evidencia
 
-Un piloto de vegetación y precipitación del Gran Chaco argentino, desarrollado para Emi y Tomi. Pregunta: **¿cómo variaron la vegetación y la lluvia en el sitio de 25° S, 63° O, y cuánto depende la conclusión de las decisiones de análisis?**
+Un piloto de vegetación y precipitación del Gran Chaco argentino, creado y desarrollado íntegramente por Emi con asistencia de IA. Pregunta: **¿cómo variaron la vegetación y la lluvia en el sitio de 25° S, 63° O, y cuánto depende la conclusión de las decisiones de análisis?**
 
 Esta versión nueva se encuentra en `out/`. El directorio `dist/` conserva el antecedente de la primera versión demostrativa, que **no se importa ni se sirve** desde esta aplicación. El repositorio conserva su historial; no se borran ni se cambian fechas del trabajo previo.
 
@@ -59,7 +59,7 @@ Sin esa clave, el fondo NASA y el localizador funcionan por separado. Las imáge
 
 Es un sitio estático. Publicá **el contenido de `out/`** en un proveedor de alojamiento estático, sin compilación ni servidor de datos. Los módulos, JSON y archivos crudos se sirven desde el mismo origen; no se necesitan credenciales Earthdata para consultar el archivo incluido. Los fondos cartográficos y las fuentes tipográficas sí requieren conexión externa.
 
-La configuración de Sites apunta a `out/` en `.openai/hosting.json`. La entrega final se publica en Vercel y GitHub por pedido del propietario, para compartir con el jurado. No se envió el formulario de NASA en nombre del equipo. El sitio anterior de ChatGPT Sites conserva su acceso previo.
+La configuración de Sites apunta a `out/` en `.openai/hosting.json`. La entrega final se publica en Vercel y GitHub por pedido del propietario, para compartir con el jurado. No se envió el formulario de NASA en nombre de Emi. El sitio anterior de ChatGPT Sites conserva su acceso previo.
 
 ## Alcance científico
 
@@ -77,7 +77,7 @@ El [GO Team](https://github.com/nasa/spaceapps/discussions/1827) exige al menos 
 
 ## Créditos
 
-Producto: Emi + Tomi. Código, pruebas, textos y revisión asistidos por OpenAI Codex; las observaciones de NASA no fueron generadas por IA. La identidad visual no usa el logotipo NASA ni implica su aval. El mapa atribuye NASA GIBS y Leaflet; Google conserva sus atribuciones cuando se activa. `AI-DISCLOSURE.md` detalla la asistencia.
+Emi es el único autor y desarrollador de TerraMind. Código, pruebas, textos y revisión asistidos por OpenAI Codex; las observaciones de NASA no fueron generadas por IA. La identidad visual no usa el logotipo NASA ni implica su aval. El mapa atribuye NASA GIBS y Leaflet; Google conserva sus atribuciones cuando se activa. `AI-DISCLOSURE.md` detalla la asistencia.
 
 ## Precipitación reproducible
 

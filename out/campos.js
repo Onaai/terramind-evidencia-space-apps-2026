@@ -252,6 +252,21 @@ $('more').onclick=()=>{limit+=15;list();};
 $('saved').onclick=()=>{only=!only;resetFilters();updateSaved();list();};
 $('clean').onclick=()=>{only=false;resetFilters();updateSaved();list();};
 for(const key of ['zone','year','use','order','min','max'])$(key).oninput=()=>{limit=15;list();};
+function guide(open,target){
+ $('guide').hidden=!open;
+ $('guide-button').setAttribute('aria-expanded',String(open));
+ if(target){
+   const el=$(target);
+   el.focus({preventScroll:true});
+   el.scrollIntoView({block:'center'});
+ }
+}
+$('guide-button').onclick=()=>guide($('guide').hidden);
+$('guide-close').onclick=()=>guide(false,'guide-button');
+$('guide').onkeydown=e=>{if(e.key==='Escape')guide(false,'guide-button');};
+$('guide-prices').onclick=()=>guide(false,'zone');
+$('guide-parcel').onclick=()=>{$('finder').open=true;guide(false,'lat');};
+$('guide-compare').onclick=()=>location.assign('/tierras?omi=148222&otra=148016#renta');
 async function init(){
  offers=await (await fetch('/ofertas.json')).json();
  for(const k of ['zone','use'])for(const val of [...new Set(offers.map(o=>o[k]))].sort((a,b)=>a.localeCompare(b,'es')))$(k).add(new Option(val,val));

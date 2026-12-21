@@ -9,4 +9,4 @@
 - **Google Maps:** opcional, sólo mediante la API oficial con clave del propietario y sus condiciones. No se redistribuyen mosaicos de Google ni se borran atribuciones.
 - **CONAE:** enlace institucional de contexto. No es proveedor de datos del caso actual ni avala esta aplicación.
 
-Los datos y componentes de terceros conservan sus respectivas condiciones de uso. El equipo debe declarar las fuentes y herramientas utilizadas en la entrega oficial, incluyendo asistencia de IA y antecedentes.
+Los datos y componentes de terceros conservan sus respectivas condiciones de uso. Emi debe declarar las fuentes y herramientas utilizadas en la entrega oficial, incluyendo asistencia de IA y antecedentes.

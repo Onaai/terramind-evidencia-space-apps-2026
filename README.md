@@ -1,5 +1,9 @@
 # TerraMind 7 · Campos
 
+**Autor y desarrollador único · Emi**
+
+TerraMind es un proyecto individual. [Asistencia de IA](AI-DISCLOSURE.md) · [Fuentes externas](SOURCES.md)
+
 [Explorar Córdoba](https://terramind-global.vercel.app/campos) · [Datos, límites y reproducción](CAMPOS.md)
 
 Preselección de campos con 1.015 ofertas históricas OMI, catastro rural, productividad de suelo, escenarios fluviales y cartera privada. Empezá por [la ficha 148222](https://terramind-global.vercel.app/campos?oferta=148222). El simulador carga el precio pedido y la superficie publicada. Los alquileres y costos siguen siendo supuestos del usuario.
@@ -14,7 +18,7 @@ Revisá dos ofertas para arrendar un campo. Contrastá diez campañas de soja en
 
 [Ver la evidencia del piloto](https://terramind-global.vercel.app/evidencia) · [Explorador](https://terramind-global.vercel.app/) · [Casos de estudio](https://terramind-global.vercel.app/proyecto) · [Validación reproducible](VALIDATION-V5.md) · [Hoja de ruta](ROADMAP.md) · [Pruebas automáticas](https://github.com/Onaai/terramind-evidencia-space-apps-2026/actions)
 
-**¿Qué parte de una señal satelital podemos interpretar con confianza?** TerraMind permite seleccionar un área, comparar clima y verdor con su referencia estacional y revisar la procedencia de cada valor. Proyecto de Emi y Tomi, desarrollado con asistencia de IA. Sin afiliación institucional con NASA.
+**¿Qué parte de una señal satelital podemos interpretar con confianza?** TerraMind permite seleccionar un área, comparar clima y verdor con su referencia estacional y revisar la procedencia de cada valor. Emi creó y desarrolló TerraMind de forma individual, con asistencia de IA. Sin afiliación institucional con NASA.
 
 ## Qué procesamos y qué se descartó
 

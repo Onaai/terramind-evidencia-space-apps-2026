@@ -42,4 +42,4 @@ OpenAI Codex assisted implementation, testing, documentation and text. NASA obse
 
 ## Antes de enviar
 
-Completá el equipo y los campos personales en la plataforma oficial. Revisá el formato/plazo de tu sede, la admisibilidad del antecedente y que al menos una fuente utilizada figure en Resources del desafío. No se verificó íntegramente esa pestaña ni la guía global 2026 por errores de acceso. No se envió un formulario en tu nombre.
+Indicá que Emi es el único integrante y completá los campos personales en la plataforma oficial. Revisá el formato/plazo de tu sede, la admisibilidad del antecedente y que al menos una fuente utilizada figure en Resources del desafío. No se verificó íntegramente esa pestaña ni la guía global 2026 por errores de acceso. No se envió un formulario en tu nombre.

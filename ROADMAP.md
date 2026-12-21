@@ -6,7 +6,7 @@
 
 El motor consulta Terra MOD13Q1.061 sin depender de ORNL. Se verificaron dos históricos nuevos, de 1.008,53 km² y 119,06 km². Cada uno incluye un compuesto de la misma colección con un procesamiento previo. [Evidencia y reproducción](VALIDATION-V5.md).
 
-[El informe del piloto](https://terramind-global.vercel.app/evidencia) muestra los datos, las exclusiones y la prueba de superficie constante. El próximo hito es evaluar accesibilidad y hacer pruebas con personas ajenas al equipo. El límite de 5.000 km² es de diseño. No se ha probado un histórico de esa extensión.
+[El informe del piloto](https://terramind-global.vercel.app/evidencia) muestra los datos, las exclusiones y la prueba de superficie constante. El próximo hito es evaluar accesibilidad y hacer pruebas con personas que no hayan usado la aplicación. El límite de 5.000 km² es de diseño. No se ha probado un histórico de esa extensión.
 
 ## 01 · Hacer confiable la demo
 
@@ -50,8 +50,8 @@ El motor consulta Terra MOD13Q1.061 sin depender de ORNL. Se verificaron dos his
 - [ ] **Auditar accesibilidad y rendimiento**  
   Documentar una prueba de teclado, lector de pantalla, contraste y zoom al 200 %. Medir la carga móvil antes y después de optimizar.
 
-- [ ] **Mostrar el aporte individual**  
-  Emi y Tomi documentan sus contribuciones reales, con cambios enlazados, una decisión técnica y una limitación que resolvió cada uno.
+- [x] **Documentar la autoría individual**  
+  Emi figura como único autor y desarrollador. La documentación distingue sus decisiones, las fuentes externas y la asistencia de IA.
 
 - [ ] **Grabar una demo breve y sumar inglés**  
   Publicar un recorrido subtitulado de 30 segundos. Mostrar pregunta, anomalía y limitación. Enlazar el video y un resumen en inglés desde GitHub.

@@ -38,7 +38,7 @@ La pregunta piloto es: **¿cómo varía la vegetación entre 2015 y 2025 en tres
 
 La referencia de seis años sirve para explorar estacionalidad; no es una normal climatológica de 30 años. El alcance queda acotado a tres ventanas de 1° × 1°. Agricultura, agua, biodiversidad y riesgo ambiental figuran como futuras expansiones, sin funciones operativas en esta versión.
 
-Para el equipo de dos, una división posible es que Emi lleve la experiencia de uso, integración y presentación, y Tomi la selección del área, procesamiento y revisión científica. Ambos deberían poder reproducir una misma serie y explicar sus límites antes de presentarla.
+Emi creó y desarrolló TerraMind de forma individual. El trabajo reúne la experiencia de uso, la integración de fuentes, el análisis y la presentación.
 
 ## Catálogo NASA reproducible
 
@@ -85,4 +85,4 @@ La aplicación es estática: se puede publicar el contenido completo de **`dist/
 
 La importación procesa archivos en el navegador; no los envía a un backend del proyecto. Si se agrega una conexión autenticada en el futuro, las credenciales deben vivir en un servicio seguro, fuera de `dist/` y del repositorio.
 
-Proyecto independiente de Emi y Tomi para el contexto de NASA Space Apps 2026. No implica afiliación, certificación o validación de NASA ni CONAE.
+Proyecto individual de Emi para el contexto de NASA Space Apps 2026. No implica afiliación, certificación o validación de NASA ni CONAE.

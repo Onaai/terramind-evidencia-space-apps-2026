@@ -80,4 +80,8 @@ Sen estima la mediana de pendientes entre pares. Mann–Kendall contrasta una te
 
 ## NASA Space Apps
 
-Las fechas **14–15 de noviembre de 2026** están publicadas en el [sitio oficial NASA Space Apps](https://www.spaceappschallenge.org/). El proyecto toma el desafío «Be An Earth System Trend Detective!» indicado por el equipo. La página oficial individual no respondió durante esta verificación; no se utiliza su numeración como una afirmación científica. El MVP es un proyecto independiente, sin afiliación o validación de NASA/CONAE.
+Las fechas **14–15 de noviembre de 2026** están publicadas en el [sitio oficial NASA Space Apps](https://www.spaceappschallenge.org/). El proyecto toma el desafío «Be An Earth System Trend Detective!» elegido por Emi. La página oficial individual no respondió durante esta verificación; no se utiliza su numeración como una afirmación científica. El MVP es un proyecto independiente, sin afiliación o validación de NASA/CONAE.
+
+## Autoría de TerraMind
+
+Emi es el único autor y desarrollador de TerraMind. Las instituciones y plataformas citadas proveen datos, cartografía o herramientas. La asistencia de IA se detalla en la documentación del proyecto.
