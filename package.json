@@ -1,6 +1,6 @@
 {
   "name": "terramind-global",
-  "version": "5.1.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
   "description": "TerraMind Global · Clima y vegetación NASA por punto y zona",

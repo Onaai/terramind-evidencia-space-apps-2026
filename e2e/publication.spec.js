@@ -73,3 +73,42 @@ test('La estimación rechaza una zona MODIS demasiado extensa antes de consultar
   await expect(page.locator('#load')).toBeDisabled();
   expect(requests).toBe(0);
 });
+
+test('Tierras · contexto, simulación ficticia, sensibilidad y limpieza al cambiar de zona',async({page})=>{
+  await page.goto('/tierras');
+  await expect(page.locator('#stat0')).toContainText('3.597');
+  await expect(page.locator('#districts path[data-id]')).toHaveCount(296);
+  await expect(page.locator('#result0')).not.toContainText('USD');
+  await page.locator('#example').click();
+  await expect(page.locator('#mode')).toContainText('FICTICIA');
+  await expect(page.locator('#result0')).toContainText('525.000');
+  await page.locator('#shock').press('End');
+  await expect(page.locator('#result0')).toContainText('-3.500');
+  await page.locator('#usable0').fill('101');
+  await expect(page.locator('#result0')).toContainText('superan');
+  await page.locator('#review0 input').first().check();
+  page.once('dialog',d=>d.accept());
+  await page.locator('#zone0').selectOption('14098');
+  await expect(page.locator('#review0 input').first()).not.toBeChecked();
+  await expect(page.locator('#price0')).toHaveValue('');
+  await expect(page.locator('#price1')).toHaveValue('4200');
+  await expect(page.locator('#finding')).toContainText('Mismo contexto');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  await page.locator('#clear').click();
+  await expect(page.locator('#mode')).not.toContainText('FICTICIA');
+});
+test('Tierras · enlace desde coordenadas, informe y CSV sin importes',async({page})=>{
+  await page.goto('/tierras#lat=-33.89&lon=-60.57');
+  await expect(page.locator('#zone0')).toHaveValue('06623');
+  await expect(page.locator('#notice')).toContainText('centro');
+  await page.locator('.series summary').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#csv').click()]);
+  const csv=await readFile(await download.path(),'utf8');
+  expect(csv.trim().split('\n')).toHaveLength(21);
+  expect(csv).not.toContain('USD');
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('#print-data tr')).toHaveCount(11);
+  await page.goto('/tierras#lat=0&lon=0');
+  await page.reload();
+  await expect(page.locator('#notice')).toContainText('No encontramos datos');
+});

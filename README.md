@@ -1,4 +1,10 @@
-# TerraMind Global 5.1
+# TerraMind 6 · Tierras y evidencia global
+
+[Comparar tierras en Argentina](https://terramind-global.vercel.app/tierras) · [Método y reproducción](TIERRAS.md)
+
+Revisá dos ofertas para arrendar un campo. Contrastá diez campañas de soja en 296 partidos y departamentos, simulá alquileres con tus propios datos y prepará un informe para la visita. El módulo usa estimaciones oficiales argentinas y distingue los supuestos económicos de los datos históricos. No estima el valor de mercado de un lote.
+
+## Explorador global
 
 [Ver la evidencia del piloto](https://terramind-global.vercel.app/evidencia) · [Explorador](https://terramind-global.vercel.app/) · [Casos de estudio](https://terramind-global.vercel.app/proyecto) · [Validación reproducible](VALIDATION-V5.md) · [Hoja de ruta](ROADMAP.md) · [Pruebas automáticas](https://github.com/Onaai/terramind-evidencia-space-apps-2026/actions)
 

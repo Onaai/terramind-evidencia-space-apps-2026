@@ -16,8 +16,15 @@ const label={temp:'Temperatura',precip:'Precipitación',ndvi:'NDVI',evi:'EVI'};
 const climateVariable=()=>['temp','precip'].includes($('indicator').value);
 function status(message,error=false,target='status'){$(target).textContent=message;$(target).classList.toggle('error',error);}
 function updatePlan(){
+  $('rural').hidden=true;
   try{
     const point=coordinates($('latitude').value,$('longitude').value);
+    const lat=selectedArea?(selectedArea.north+selectedArea.south)/2:point.lat;
+    const lon=selectedArea?(selectedArea.east+selectedArea.west)/2:point.lon;
+    if(lat>=-56&&lat<=-21&&lon>=-74&&lon<=-53){
+      $('rural').href='/tierras#lat='+lat+'&lon='+lon;
+      $('rural').hidden=false;
+    }
     $('plan').textContent=describePlan(requestPlan({...point,area:selectedArea},$('before').value));
     $('plan').classList.remove('error');$('load').disabled=$('load').classList.contains('working');
     return true;

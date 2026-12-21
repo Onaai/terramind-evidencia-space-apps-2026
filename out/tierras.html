@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraMind Tierras · Inversión rural en Argentina</title>
+<meta name="description" content="Compará dos zonas agrícolas argentinas con diez campañas oficiales de soja, calculá la renta de dos ofertas y prepará una visita al campo.">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./tierras.css"><script type="module" src="./tierras.js"></script></head>
+<body><header><div><a href="/" class="brand"><img src="./mark.svg" alt="" width="34" height="34">TerraMind <b>Tierras</b></a>
+<nav><a href="/#explorer">Mapa global</a><a href="/evidencia">Evidencia</a><a href="#renta">Simular renta</a><button id="theme" aria-label="Cambiar tema">◐</button></nav></div></header>
+<main>
+<div class="intro"><div><small>ARGENTINA &nbsp; / &nbsp; INVERSIÓN RURAL</small><h1>Antes de comprar un campo.</h1>
+<p>Compará la historia productiva de dos zonas y calculá qué alquiler necesitarías para cubrir tu objetivo.</p></div>
+<button class="primary" id="print" disabled>Guardar informe PDF ↓</button></div>
+<p id="notice" role="status">Cargando las campañas oficiales…</p>
+<section id="workspace" hidden>
+<div class="atlas">
+<article class="panel series"><div class="row"><small>01 &nbsp; / &nbsp; RINDE DE SOJA</small><span class="tag">2015/16 — 2024/25</span></div>
+<h2>Dos zonas, diez campañas</h2>
+<div class="duo" id="selectors"></div>
+<div class="row note"><b>kg por ha cosechada</b><span id="common"></span></div>
+<div id="chart"></div>
+<div id="legend" aria-live="polite"></div>
+<p id="finding"></p>
+<details><summary>Ver datos por campaña y descargar CSV</summary>
+<div class="scroll"><table><thead><tr><th>Campaña</th><th>A · kg/ha</th><th>B · kg/ha</th></tr></thead><tbody id="records"></tbody></table></div>
+<p>— sin registro · S/C sin hectáreas cosechadas. Ambas se excluyen del par.</p>
+<button id="csv">Descargar serie y superficies ↓</button></details><div class="print-only" id="print-data"></div>
+</article>
+<aside class="map"><small>GEOREF · ARGENTINA</small><h2>Elegí en el mapa</h2>
+<div class="row"><span>Asignar a</span><button data-slot="0" aria-pressed="true">A</button><button data-slot="1" aria-pressed="false">B</button></div>
+<svg viewBox="0 0 350 408" id="districts" role="img" aria-label="Partidos y departamentos con estimaciones de soja. También podés elegirlos en las listas."></svg>
+<div id="hover" role="status">Tocá un departamento o usá las listas.</div>
+<div class="line"></div><div class="row note"><span>1 campaña apta</span><span>10 campañas</span></div>
+<p class="note">El color indica disponibilidad de datos. Gris sin rinde válido. Solo se muestran zonas con registros de soja.</p></aside>
+</div>
+<section id="renta" class="panel">
+<div class="row"><small>02 &nbsp; / &nbsp; COMPRA PARA ARRENDAR</small><button id="example">Probar cifras ficticias</button></div>
+<h2>¿Qué alquiler cierra la cuenta?</h2>
+<p>Ingresá los datos de las ofertas en dólares. La renta se calcula con tu contrato, independientemente del rinde histórico. Los importes quedan en esta pestaña hasta recargar o cerrar.</p>
+<div class="controls"><label>Objetivo anual (%)<input id="target" type="number" min="0.01" max="100" step="any" value="4" required></label>
+<label>Caída del alquiler cobrado <output id="stress-label"></output><input type="range" id="shock" min="0" max="100" step="5" value="20"></label>
+<button id="clear">Limpiar ofertas</button></div>
+<p id="mode" role="status"></p>
+<div class="duo" id="offers"></div>
+<p id="balance" role="status"></p>
+<details><summary>Cómo se calcula y qué queda afuera</summary>
+<p>Capital inicial = precio por hectárea × superficie total × (1 + gastos de compra / 100). Flujo anual = alquiler por hectárea arrendable × hectáreas arrendables − gastos anuales del dueño. Tasa simple = flujo / capital. La caída reduce únicamente el cobro. Los valores iniciales del 4 % y 20 % son ejemplos editables.</p>
+<p>Alquiler requerido = (objetivo × capital + gastos anuales) / hectáreas arrendables. Precio compatible por hectárea = flujo / objetivo / (1 + gastos de compra / 100) / superficie total, con el objetivo expresado como fracción. Si el flujo es cero o negativo, ningún precio positivo lo alcanza.</p>
+<p>Un año sin deuda, reventa, inflación ni variaciones cambiarias. Incluí en los gastos los impuestos y costos que correspondan. No se estiman tributos personales ni rentabilidad total. Si el contrato está en quintales, verificá su conversión a USD y la fecha de fijación antes de cargarlo.</p></details>
+</section>
+<section class="panel due"><small>03 &nbsp; / &nbsp; ANTES DE OFERTAR</small><h2>Prepará la visita</h2>
+<p>Marcá lo que ya revisaste con respaldo. Si cambiás de zona, se reinician sus importes y controles. El informe incluye lo pendiente.</p>
+<div id="checks" class="duo"></div>
+<div class="row"><p>Chequeos orientativos. Validá con profesionales locales.</p><button id="report" class="primary">Imprimir o guardar PDF ↓</button></div></section>
+<section class="panel" id="sources"><small>TRAZABILIDAD &nbsp; / &nbsp; DATOS ABIERTOS</small><h2>De dónde salen las cifras</h2>
+<p id="audit"></p>
+<p><a href="https://datos.magyp.gob.ar/dataset/soja-siembra-cosecha-produccion-rendimiento">Estimaciones Agrícolas · MAGyP</a> (CC BY 4.0) · <a href="https://www.argentina.gob.ar/georef/descarga-de-la-base-completa">Georef · IGN</a> · <a href="https://github.com/Onaai/terramind-evidencia-space-apps-2026/blob/main/TIERRAS.md">Método y archivos</a>.</p>
+<p>El rinde publicado describe el departamento o partido. No demuestra aptitud del lote, cosechas futuras ni ingresos. El mapa global abre una referencia puntual para que delimites la superficie que te interesa. NASA no provee los valores de compra o renta.</p></section>
+</section></main>
+<footer>TerraMind Tierras · Emi y Tomi <span>Herramienta exploratoria. No constituye tasación ni recomendación de inversión.</span></footer></body></html>
