@@ -1,0 +1,57 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraMind Campos · Precios por hectárea, suelo e inundabilidad en Córdoba</title>
+<meta name="description" content="Explorá ofertas rurales publicadas en Córdoba entre 2022 y 2025. Revisá parcelas, productividad del suelo y peligro fluvial antes de visitar el campo.">
+<link rel="canonical" href="https://terramind-global.vercel.app/campos"><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./campos.css">
+<script defer src="./vendor/leaflet.js"></script><script defer src="./vendor/clip.js"></script><script type="module" src="./campos.js"></script></head>
+<body>
+<header><a class="brand" href="/"><img src="./mark.svg" width="36" height="36" alt="">TerraMind <b>Campos</b></a><nav><a href="/tierras">Simular renta</a><a href="#datos">Fuentes</a><button id="saved">Guardados · 0</button><button class="dark" id="signup">Mi cartera</button></nav></header>
+<main>
+<div class="intro"><div><small>CÓRDOBA &nbsp; / &nbsp; ARGENTINA &nbsp; · &nbsp; OMI 2022–2025</small><h1>¿Qué hay detrás del precio?</h1>
+<p>Elegí una oferta histórica o delimitá tu propio campo. Verificá precio y disponibilidad con el vendedor.</p></div>
+<div class="tools"><button id="share">Compartir ficha ↗</button><button id="print" class="dark" disabled>Informe PDF ↓</button></div></div>
+<p id="message" role="status"></p>
+<div class="layout">
+<aside class="panel">
+<div class="row"><h2>Ofertas rurales</h2><button class="text" id="clean">Restablecer</button></div>
+<div class="filters">
+<label class="wide">Departamento<select id="zone"><option value="">Toda Córdoba</option></select></label>
+<label>Uso<select id="use"><option value="">Todos</option></select></label>
+<label>Año<select id="year"><option value="">2022–25</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option></select></label>
+<label>Desde (ha)<input type="number" id="min" min="0" placeholder="0"></label>
+<label>Hasta (USD/ha)<input type="number" id="max" min="0" placeholder="Sin tope"></label>
+</div>
+<div class="row total"><b id="count" aria-live="polite">Cargando…</b><select id="order" aria-label="Orden de ofertas"><option value="recent">Más recientes</option><option value="low">Menor USD/ha</option><option value="high">Mayor USD/ha</option><option value="size">Mayor área</option></select></div>
+<div id="list"></div><button id="more" hidden>Ver más ofertas</button>
+</aside>
+<div class="analysis"><section class="panel inspector">
+<div class="headline"><div><small id="origin">OFERTA PUBLICADA · OMI</small><h2 id="place">Preparando el mapa…</h2></div><div class="tools"><button id="review">Pedir revisión</button><button id="save">☆ Guardar</button><a id="simulate" class="dark" href="/tierras">Evaluar renta ↗</a></div></div>
+<div id="price"></div>
+<div class="find"><button id="overview" class="text">Ver ofertas en el mapa</button><details id="finder"><summary>Ubicar por coordenadas</summary><form id="coords"><label>Latitud<input type="number" id="lat" placeholder="-32.10575" required step="any" min="-35.19" max="-29.41"></label><label>Longitud<input type="number" id="lng" placeholder="-62.89702" required step="any" min="-66.79" max="-61.61"></label><button type="submit">Consultar Catastro</button></form></details></div>
+<div class="map-area"><div id="map" aria-label="Mapa de parcelas y capas ambientales"></div><div class="floating"><button id="draw">Dibujar lote</button><button id="pick">Elegir parcela</button><button id="focus">Centrar</button></div></div>
+<div class="layers"><label><input type="checkbox" id="ground" checked><i></i> Suelo</label><label><input type="checkbox" id="water" checked><i></i> Inundabilidad</label><button class="text" id="undo" hidden>Deshacer</button><button id="finish" hidden>Analizar dibujo</button><button class="text" id="cancel" hidden>Cancelar</button><button class="text" id="upload">Importar GeoJSON</button><input type="file" id="file" hidden accept=".geojson,.json"><button class="text" id="export" disabled>Exportar lote ↓</button></div>
+<div id="status" role="status">Buscando parcela…</div>
+<div id="facts"></div><p class="footnote">Límite negro · Área analizada. Punto naranja · Referencia OMI. Las capas se recortan al entorno de la consulta. Fuera del recorte no se evaluó el peligro.</p>
+<div class="row foot"><a href="#datos">Cómo interpretar el mapa ↓</a><button class="text" id="refresh">Volver a consultar IDECOR</button></div>
+</section>
+<section class="panel" id="evidence"><small>LECTURA DEL LOTE</small><h2>Qué conviene verificar</h2><div id="actions"></div><div id="details"></div></section>
+</div></div>
+<section class="banner"><div><small>TERRAMIND · CARTERA PERSONAL</small><h2>Retomá la búsqueda desde otro dispositivo.</h2><p>Guardá tus ofertas y, si querés, solicitá una revisión del equipo.</p></div><button id="join">Crear o abrir mi cartera ↗</button></section>
+<section class="panel" id="datos"><small>FUENTES Y COBERTURA</small><h2>Qué significan los datos</h2>
+<div class="columns"><article><b>Oferta histórica</b><p>USD pedidos por el total dividido por las hectáreas publicadas. Muestra de seis usos rurales con importe y superficie positivos. Puede haber avisos repetidos. No implica venta cerrada, disponibilidad actual ni tasación. El punto puede representar solo una parte del campo.</p><a href="https://www.idecor.gob.ar/observatorio-del-mercado-inmobiliario-el-mapa-abierto-con-los-datos-de-2025/">Observatorio del Mercado Inmobiliario ↗</a></article>
+<article><b>Productividad del suelo</b><p>El IP es un índice relativo de las cartas de suelo. Más alto indica mayor capacidad productiva potencial. Se pondera por superficie cartografiada y se exige 95 % de cobertura. No reemplaza muestreos ni indica rindes futuros.</p><a href="https://www.idecor.gob.ar/cartas-de-suelo-de-cordoba-ahora-en-un-mapa-continuo-y-abierto/">Carta de suelos · IDECOR / INTA ↗</a></article>
+<article><b>Peligro fluvial modelado</b><p>Escenario de retorno de 100 años, resolución aproximada de 90 m. Representa profundidad simulada por desborde de ríos. No cubre todos los arroyos, lluvias locales ni ascenso de napa. Las zonas sin señal no acreditan seguridad. Puede haber artefactos del modelo.</p><a href="https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/README.txt">Copernicus CEMS · GloFAS 2.1.2 ↗</a></article></div>
+<p>Recortes y cálculos de TerraMind. Catastro, OMI y suelos de <a href="https://www.mapascordoba.gob.ar/">Mapas Córdoba</a> · <a href="https://www.idecor.gob.ar/terminos-y-condiciones/">CC BY-SA 4.0</a>. Inundabilidad adaptada de Baugh et al., CEMS © Unión Europea 2026 · CC BY 4.0. <a href="https://github.com/Onaai/terramind-evidencia-space-apps-2026/blob/main/CAMPOS.md">Método reproducible</a>.</p></section>
+<footer>TerraMind · Emi y Tomi · Herramienta de preselección. Confirmá mensura, permisos y aptitud con profesionales locales.</footer></main>
+<dialog id="account"><div class="row"><small>TERRAMIND / ACCESO PRIVADO</small><button id="close" aria-label="Cerrar">×</button></div>
+<h2>Mi cartera</h2><p id="account-status" role="status"></p>
+<form id="portfolio"><p>Guardá hasta 30 ofertas en la nube. Para volver a entrar necesitás tu clave privada. No la compartas.</p>
+<label>Tu perfil<select id="role"><option>Comprador</option><option>Inmobiliaria</option><option>Productor</option><option>Otro</option></select></label>
+<label class="request"><input id="contact" type="checkbox"> Quiero que me contacten para revisar los campos guardados.</label>
+<label id="email-label" hidden>Correo de contacto<input type="email" maxlength="160" id="email" autocomplete="email"></label>
+<p class="note">Emi y Tomi de TerraMind guardan perfil, identificadores de ofertas y, solo si pedís contacto, tu correo en Vercel privado (Brasil). Sin polígonos, precios propios ni envíos automáticos. Podés consultar, cambiar o eliminar los datos con tu clave. <a href="https://www.argentina.gob.ar/aaip/datospersonales/derechos">Tus derechos</a>.</p>
+<label class="request"><input type="checkbox" id="consent" required> Acepto guardar estos datos para los fines indicados.</label>
+<button class="dark" type="submit" id="sync">Crear cartera con mis guardados</button></form>
+<hr><label>Clave de cartera<input id="access" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá tu clave para abrir"></label>
+<div class="tools"><button id="copy">Copiar clave</button><button id="open">Abrir cartera</button><button id="forget" hidden>Salir</button><button id="erase" hidden>Eliminar cartera</button></div>
+<p class="note">Guardá la clave fuera del navegador. Si la perdés, no se recupera por correo. Sin sincronizar, tus favoritos quedan en este dispositivo.</p>
+</dialog></body></html>

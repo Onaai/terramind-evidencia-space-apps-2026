@@ -1,4 +1,10 @@
-# TerraMind 6 · Tierras y evidencia global
+# TerraMind 7 · Campos
+
+[Explorar Córdoba](https://terramind-global.vercel.app/campos) · [Datos, límites y reproducción](CAMPOS.md)
+
+Preselección de campos con 1.015 ofertas históricas OMI, catastro rural, productividad de suelo, escenarios fluviales y cartera privada. Empezá por [la ficha 148222](https://terramind-global.vercel.app/campos?oferta=148222). El simulador carga el precio pedido y la superficie publicada. Los alquileres y costos siguen siendo supuestos del usuario.
+
+## Tierras y evidencia global
 
 [Comparar tierras en Argentina](https://terramind-global.vercel.app/tierras) · [Método y reproducción](TIERRAS.md)
 

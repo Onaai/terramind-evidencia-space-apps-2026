@@ -4,7 +4,7 @@
 <meta name="description" content="Compará dos zonas agrícolas argentinas con diez campañas oficiales de soja, calculá la renta de dos ofertas y prepará una visita al campo.">
 <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./tierras.css"><script type="module" src="./tierras.js"></script></head>
 <body><header><div><a href="/" class="brand"><img src="./mark.svg" alt="" width="34" height="34">TerraMind <b>Tierras</b></a>
-<nav><a href="/#explorer">Mapa global</a><a href="/evidencia">Evidencia</a><a href="#renta">Simular renta</a><button id="theme" aria-label="Cambiar tema">◐</button></nav></div></header>
+<nav><a href="/campos">Ver campos</a><a href="/#explorer">Mapa global</a><a href="/evidencia">Evidencia</a><a href="#renta">Simular renta</a><button id="theme" aria-label="Cambiar tema">◐</button></nav></div></header>
 <main>
 <div class="intro"><div><small>ARGENTINA &nbsp; / &nbsp; INVERSIÓN RURAL</small><h1>Antes de comprar un campo.</h1>
 <p>Compará la historia productiva de dos zonas y calculá qué alquiler necesitarías para cubrir tu objetivo.</p></div>
@@ -38,7 +38,7 @@
 <div class="controls"><label>Objetivo anual (%)<input id="target" type="number" min="0.01" max="100" step="any" value="4" required></label>
 <label>Caída del alquiler cobrado <output id="stress-label"></output><input type="range" id="shock" min="0" max="100" step="5" value="20"></label>
 <button id="clear">Limpiar ofertas</button></div>
-<p id="mode" role="status"></p>
+<p id="listing" hidden></p><p id="mode" role="status"></p>
 <div class="duo" id="offers"></div>
 <p id="balance" role="status"></p>
 <details><summary>Cómo se calcula y qué queda afuera</summary>

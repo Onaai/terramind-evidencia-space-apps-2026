@@ -112,3 +112,45 @@ test('Tierras · enlace desde coordenadas, informe y CSV sin importes',async({pa
   await page.reload();
   await expect(page.locator('#notice')).toContainText('No encontramos datos');
 });
+
+test('Campos · mapa, precio pedido, guardados, descarga y simulador conectado',async({page})=>{
+ await page.goto('/campos?oferta=148222');
+ await expect(page.locator('#facts')).toContainText('43,18 ha');
+ await expect(page.locator('#facts')).toContainText('29,9');
+ await expect(page.locator('#count')).toContainText('1.015');
+ await page.locator('#water').uncheck();
+ await page.locator('#water').check();
+ await page.locator('#save').click();
+ await page.reload();
+ await expect(page.locator('#save')).toContainText('Guardado');
+ await page.locator('#saved').click();
+ await expect(page.locator('#list button')).toHaveCount(1);
+ await page.locator('#overview').click();
+ await page.locator('#overview').click();
+ await page.locator('#signup').click();
+ await expect(page.locator('#email')).not.toBeVisible();
+ await page.locator('#contact').check();
+ await expect(page.locator('#email')).toBeVisible();
+ await page.locator('#close').click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+ const feature=JSON.parse(await readFile(await download.path(),'utf8'));
+ expect(feature.properties.area_ha).toBeCloseTo(99.93,1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.locator('#simulate').click();
+ await expect(page.locator('#listing')).toContainText('148222');
+ await expect(page.locator('#price0')).toHaveValue('7500.00');
+ await expect(page.locator('#rent0')).toHaveValue('');
+});
+test('Campos · filtros, cambio de zona y geometría inválida sin estimación ficticia',async({page})=>{
+ await page.goto('/campos?oferta=148016');
+ await expect(page.locator('#facts')).toContainText('Sin señal');
+ await page.locator('#year').selectOption('2025');
+ await page.locator('#use').selectOption('Agrícola');
+ await page.locator('#max').fill('500');
+ await expect(page.locator('#count')).not.toContainText('1.015');
+ await page.locator('#file').setInputFiles({name:'mal.geojson',mimeType:'application/json',buffer:Buffer.from('{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,0]]]}')});
+ await expect(page.locator('#status')).toContainText('Córdoba');
+ await page.locator('#clean').click();
+ await page.locator('[data-offer="148016"]').click();
+ await expect(page.locator('#place')).toContainText('San Justo');
+});

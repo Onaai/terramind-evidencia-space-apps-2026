@@ -1,0 +1,66 @@
+{
+  "sources": {
+    "omi.geojson": {
+      "url": "https://idecor-ws.mapascordoba.gob.ar/geoserver/idecor/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=idecor:omi_rural&srsName=EPSG:4326&outputFormat=application/json&maxFeatures=9000",
+      "sha256": "bff20a4d13c44f2033aef3e2337c6706e73140ad6e647441fbda2b73ad939371"
+    },
+    "rp74.tif": {
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID74_S20_W70_RP100_depth_reclass.tif",
+      "sha256": "28ae3b1ba5b3be8f1583130a30b512bf30a1275d4be5564179e16fe1a6286a81"
+    },
+    "rp75.tif": {
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/RP100/ID75_S30_W70_RP100_depth_reclass.tif",
+      "sha256": "d9385771c44de3b1abc658d81f54842f64034ba37bcb1356fb952e5961102d6f"
+    }
+  },
+  "manifest": [
+    {
+      "ox": -66.8004155856072,
+      "oy": -29.39959999999145,
+      "dx": 0.0008333333356347339,
+      "dy": -0.0008333333333325754,
+      "n": 6241,
+      "rows": 708,
+      "strips": [
+        {
+          "y": 0,
+          "name": "rp74-0.gz"
+        }
+      ]
+    },
+    {
+      "ox": -66.8004155856072,
+      "oy": -29.98960000000001,
+      "dx": 0.0008333333356347339,
+      "dy": -0.0008333333333325754,
+      "n": 6241,
+      "rows": 6253,
+      "strips": [
+        {
+          "y": 0,
+          "name": "rp75-0.gz"
+        },
+        {
+          "y": 1200,
+          "name": "rp75-1200.gz"
+        },
+        {
+          "y": 2400,
+          "name": "rp75-2400.gz"
+        },
+        {
+          "y": 3600,
+          "name": "rp75-3600.gz"
+        },
+        {
+          "y": 4800,
+          "name": "rp75-4800.gz"
+        },
+        {
+          "y": 6000,
+          "name": "rp75-6000.gz"
+        }
+      ]
+    }
+  ]
+}

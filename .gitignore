@@ -12,3 +12,5 @@ out/data/raw/*error*
 .validation/
 test-results/
 playwright-report/
+
+out/vendor/

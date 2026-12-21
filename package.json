@@ -1,10 +1,13 @@
 {
   "name": "terramind-global",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
-  "description": "TerraMind Global · Clima y vegetación NASA por punto y zona",
+  "description": "TerraMind Global Â· Clima y vegetaciÃ³n NASA por punto y zona",
   "scripts": {
+    "prestart": "node scripts/vendor.mjs",
+    "precheck": "node scripts/vendor.mjs",
+    "pretest:browser": "node scripts/vendor.mjs",
     "start": "node scripts/serve-evidence.mjs",
     "test": "node --test tests-evidence/*.test.mjs",
     "check": "node scripts/check-evidence.mjs",
@@ -21,7 +24,10 @@
     "node": ">=22"
   },
   "dependencies": {
-    "geotiff": "3.0.5"
+    "@vercel/blob": "3.0.0",
+    "geotiff": "3.0.5",
+    "leaflet": "1.9.4",
+    "polygon-clipping": "0.15.7"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"

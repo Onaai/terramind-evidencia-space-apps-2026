@@ -10,10 +10,21 @@
     },
     "api/modis.js": {
       "maxDuration": 60
+    },
+    "api/parcel.js": {
+      "maxDuration": 60,
+      "includeFiles": "lib/rp*.gz"
+    },
+    "api/portfolio.js": {
+      "maxDuration": 30,
+      "includeFiles": "out/ofertas.json"
     }
   },
   "rewrites": [
-    {"source": "/tierras", "destination": "/tierras.html"},
+    {
+      "source": "/tierras",
+      "destination": "/tierras.html"
+    },
     {
       "source": "/proyecto",
       "destination": "/proyecto.html"
@@ -25,6 +36,10 @@
     {
       "source": "/evidencia",
       "destination": "/evidencia.html"
+    },
+    {
+      "source": "/campos",
+      "destination": "/campos.html"
     }
   ]
 }
