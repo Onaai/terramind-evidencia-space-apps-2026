@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://terramind-global.vercel.app/campos"><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./campos.css">
 <script defer src="./vendor/leaflet.js"></script><script defer src="./vendor/clip.js"></script><script type="module" src="./campos.js"></script></head>
 <body>
-<header><a class="brand" href="/"><img src="./mark.svg" width="36" height="36" alt="">TerraMind <b>Campos</b></a><nav><a href="/tierras">Simular renta</a><a href="#datos">Fuentes</a><button id="saved">Guardados · 0</button><button class="dark" id="signup">Mi cartera</button></nav></header>
+<header><a class="brand" href="/"><img src="./mark.svg" width="36" height="36" alt="">TerraMind <b>Campos</b></a><nav><a href="/tierras">Simular renta</a><a href="#datos">Fuentes</a><button id="saved">Guardados · 0</button><button class="dark" id="signup" disabled>Mi cartera</button></nav></header>
 <main>
 <div class="intro"><div><small>CÓRDOBA &nbsp; / &nbsp; ARGENTINA &nbsp; · &nbsp; OMI 2022–2025</small><h1>¿Qué hay detrás del precio?</h1>
 <p>Elegí una oferta histórica o delimitá tu propio campo. Verificá precio y disponibilidad con el vendedor.</p></div>
@@ -24,8 +24,9 @@
 <div id="list"></div><button id="more" hidden>Ver más ofertas</button>
 </aside>
 <div class="analysis"><section class="panel inspector">
-<div class="headline"><div><small id="origin">OFERTA PUBLICADA · OMI</small><h2 id="place">Preparando el mapa…</h2></div><div class="tools"><button id="review">Pedir revisión</button><button id="save">☆ Guardar</button><a id="simulate" class="dark" href="/tierras">Evaluar renta ↗</a></div></div>
+<div class="headline"><div><small id="origin">OFERTA PUBLICADA · OMI</small><h2 id="place">Preparando el mapa…</h2></div><div class="tools"><button id="review" disabled>Pedir revisión</button><button id="save">☆ Guardar</button><a id="simulate" class="dark" href="/tierras">Evaluar renta ↗</a></div></div>
 <div id="price"></div>
+<div class="compare" hidden id="pair"><label>Comparar con otro guardado<select id="second"></select></label><a id="compare" class="dark" href="/tierras">Comparar ambos ↗</a></div>
 <div class="find"><button id="overview" class="text">Ver ofertas en el mapa</button><details id="finder"><summary>Ubicar por coordenadas</summary><form id="coords"><label>Latitud<input type="number" id="lat" placeholder="-32.10575" required step="any" min="-35.19" max="-29.41"></label><label>Longitud<input type="number" id="lng" placeholder="-62.89702" required step="any" min="-66.79" max="-61.61"></label><button type="submit">Consultar Catastro</button></form></details></div>
 <div class="map-area"><div id="map" aria-label="Mapa de parcelas y capas ambientales"></div><div class="floating"><button id="draw">Dibujar lote</button><button id="pick">Elegir parcela</button><button id="focus">Centrar</button></div></div>
 <div class="layers"><label><input type="checkbox" id="ground" checked><i></i> Suelo</label><label><input type="checkbox" id="water" checked><i></i> Inundabilidad</label><button class="text" id="undo" hidden>Deshacer</button><button id="finish" hidden>Analizar dibujo</button><button class="text" id="cancel" hidden>Cancelar</button><button class="text" id="upload">Importar GeoJSON</button><input type="file" id="file" hidden accept=".geojson,.json"><button class="text" id="export" disabled>Exportar lote ↓</button></div>
@@ -35,7 +36,7 @@
 </section>
 <section class="panel" id="evidence"><small>LECTURA DEL LOTE</small><h2>Qué conviene verificar</h2><div id="actions"></div><div id="details"></div></section>
 </div></div>
-<section class="banner"><div><small>TERRAMIND · CARTERA PERSONAL</small><h2>Retomá la búsqueda desde otro dispositivo.</h2><p>Guardá tus ofertas y, si querés, solicitá una revisión del equipo.</p></div><button id="join">Crear o abrir mi cartera ↗</button></section>
+<section class="banner"><div><small>TERRAMIND · CARTERA PERSONAL</small><h2>Retomá la búsqueda desde otro dispositivo.</h2><p>Guardá tus ofertas y, si querés, solicitá una revisión del equipo.</p></div><button id="join" disabled>Crear o abrir mi cartera ↗</button></section>
 <section class="panel" id="datos"><small>FUENTES Y COBERTURA</small><h2>Qué significan los datos</h2>
 <div class="columns"><article><b>Oferta histórica</b><p>USD pedidos por el total dividido por las hectáreas publicadas. Muestra de seis usos rurales con importe y superficie positivos. Puede haber avisos repetidos. No implica venta cerrada, disponibilidad actual ni tasación. El punto puede representar solo una parte del campo.</p><a href="https://www.idecor.gob.ar/observatorio-del-mercado-inmobiliario-el-mapa-abierto-con-los-datos-de-2025/">Observatorio del Mercado Inmobiliario ↗</a></article>
 <article><b>Productividad del suelo</b><p>El IP es un índice relativo de las cartas de suelo. Más alto indica mayor capacidad productiva potencial. Se pondera por superficie cartografiada y se exige 95 % de cobertura. No reemplaza muestreos ni indica rindes futuros.</p><a href="https://www.idecor.gob.ar/cartas-de-suelo-de-cordoba-ahora-en-un-mapa-continuo-y-abierto/">Carta de suelos · IDECOR / INTA ↗</a></article>

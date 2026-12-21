@@ -154,3 +154,18 @@ test('Campos · filtros, cambio de zona y geometría inválida sin estimación f
  await page.locator('[data-offer="148016"]').click();
  await expect(page.locator('#place')).toContainText('San Justo');
 });
+
+test('Dos ofertas OMI se comparan sin completar alquiler ni gastos ficticios',async({page})=>{
+ await page.goto('/campos?oferta=148222');
+ await page.locator('#signup').click();
+ await expect(page.locator('#account')).toBeVisible();
+ await page.locator('#close').click();
+ await page.locator('#save').click();
+ await page.goto('/campos?oferta=148016');
+ await page.locator('#compare').click();
+ await expect(page.locator('#price0')).toHaveValue('11000.00');
+ await expect(page.locator('#price1')).toHaveValue('7500.00');
+ await expect(page.locator('#listingB')).toContainText('148222');
+ await expect(page.locator('#rent1')).toHaveValue('');
+ await expect(page.locator('#cost0')).toHaveValue('');
+});

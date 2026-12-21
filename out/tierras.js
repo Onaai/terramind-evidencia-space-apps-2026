@@ -116,7 +116,7 @@ function drawChart(zones){
   focus(9);
 }
 function reset(i){
-  if(i===0)$('listing').hidden=true;
+  $(i===0?'listing':'listingB').hidden=true;
   fields.forEach(([key])=>$(key+i).value='');examples[i]=false;
 }
 function update(){
@@ -175,7 +175,7 @@ async function init(){
   $('audit').textContent=n(audit.rows)+' registros de soja en diez campañas. '+n(audit.unmatched)+' sin código geográfico coincidente y '+audit.noHarvest+' sin superficie cosechada. Quedan '+n(audit.valid)+' rindes válidos en una base de '+keys.length+' partidos y departamentos. '+audit.complete+' tienen los diez rindes. Cada campaña compartida pesa igual. Sin interpolación.';
   $('example').onclick=()=>{
     if(fields.some(([key])=>names.some((_,i)=>$(key+i).value))&&!confirm('¿Reemplazar los importes que cargaste con dos ejemplos ficticios?'))return;
-    $('listing').hidden=true;
+    $('listing').hidden=$('listingB').hidden=true;
     [[100,90,5000,5,300,3500],[130,100,4200,4,260,4000]].forEach((arr,i)=>{
       fields.forEach(([key],j)=>$(key+i).value=arr[j]);examples[i]=true;
     });
@@ -186,13 +186,16 @@ async function init(){
   $('csv').onclick=download;
   $('print').onclick=$('report').onclick=()=>window.print();
   if(params.has('omi')){
-    const o=(await (await fetch('/ofertas.json')).json()).find(x=>x.id===Number(params.get('omi')));
-    if(o&&db[o.key]){
-      ids[0]=o.key;
-      $('ha0').value=o.ha;
-      $('price0').value=(o.usd/o.ha).toFixed(2);
-      $('listing').hidden=false;
-      $('listing').textContent='A · Referencia inicial OMI #'+o.id+' · '+o.date+' · USD '+n(o.usd)+' por '+n(o.ha,2)+' ha. Precio histórico editable. Verificá vigencia y superficie útil. B queda libre para otra oferta.';
+    const offers=await (await fetch('/ofertas.json')).json();
+    for(const [i,field] of ['omi','otra'].entries()){
+      const o=offers.find(x=>x.id===Number(params.get(field)));
+      if(!o||!db[o.key])continue;
+      ids[i]=o.key;
+      $('ha'+i).value=o.ha;
+      $('price'+i).value=(o.usd/o.ha).toFixed(2);
+      const info=$(i?'listingB':'listing');
+      info.hidden=false;
+      info.textContent=names[i]+' · Referencia inicial OMI #'+o.id+' · '+o.date+' · USD '+n(o.usd)+' por '+n(o.ha,2)+' ha. Precio histórico editable. Verificá vigencia y superficie útil.';
     }
   }
   buildMap();draw();

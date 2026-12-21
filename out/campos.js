@@ -19,6 +19,11 @@ function updateSaved(){
  try{localStorage.setItem('tm-fields',JSON.stringify(favorites));}catch{notice('Este navegador no permite guardar favoritos.');}
  $('saved').textContent='Guardados · '+favorites.length;
  $('saved').setAttribute('aria-pressed',String(only));
+ const choices=offers.filter(o=>favorites.includes(o.id)&&o.id!==current?.id&&o.key);
+ $('pair').hidden=!current?.key||!choices.length;
+ $('second').replaceChildren(...choices.map(o=>new Option(o.zone+' · '+n(o.ha,1)+' ha · #'+o.id,o.id)));
+ const link=()=>{$('compare').href='/tierras?omi='+current?.id+'&otra='+$('second').value;};
+ $('second').onchange=link;link();
  $('save').textContent=favorites.includes(current?.id)?'★ Guardado':'☆ Guardar';
 }
 function persist(ids){favorites=ids;only=true;resetFilters();updateSaved();list();}
@@ -97,7 +102,7 @@ function openOffer(o){
  inspect([o.x,o.y],cached.has(o.id)?o.id:null);
 }
 function manual(g,point){
- reset();current=null;list();
+ reset();current=null;updateSaved();list();
  history.replaceState(null,'','/campos');
  $('origin').textContent='CÓRDOBA · CONSULTA SIN PRECIO ASOCIADO';
  $('place').textContent=g?'Límite aportado por el usuario':'Consulta catastral';
@@ -214,7 +219,7 @@ for(const [id,group] of [['water',water],['ground',soils]])$(id).onchange=()=>{
  if(map.hasLayer(water))water.eachLayer(l=>l.bringToFront());
  outline.eachLayer(l=>l.bringToFront());
 };
-$('print').onclick=()=>{hidePins();center();window.print();};
+$('print').onclick=()=>{hidePins();edit('');say($('status').dataset.source);center();window.print();};
 window.addEventListener('beforeprint',center);
 window.addEventListener('afterprint',center);
 $('share').onclick=async()=>{
@@ -255,5 +260,6 @@ async function init(){
  openOffer(selected||offers.find(o=>o.id===148222));
  if(!selected)notice('Esa oferta no figura en la muestra. Se abrió la ficha de referencia.');
  initPortfolio(()=>favorites,persist);
+ for(const k of ['signup','join','review'])$(k).disabled=false;
 }
 init().catch(()=>notice('No pudimos abrir el archivo de ofertas. Recargá para reintentar.'));

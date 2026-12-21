@@ -48,3 +48,6 @@ dialog{width:min(490px,94vw);color:var(--ink);max-height:92dvh}dialog::backdrop{
 #overview[aria-pressed=true]{color:#fff;padding:0 10px}
 @media(max-width:540px){.find{padding:0 14px 8px}#coords label{max-width:126px}.floating{right:5px;gap:3px}}
 @media print{.find{display:none}}
+
+.compare{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 20px 12px;padding:12px;background:#eaf3e6;border-radius:12px}.compare label{flex:1 1 230px}
+@media print{.compare{display:none}}
