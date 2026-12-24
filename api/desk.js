@@ -28,7 +28,7 @@ export default async function handler(req,res){
    body={action:'payment-event',id:url.searchParams.get('data.id'),headers:req.headers};
   }else{
    if(body.action==='payment-event')return fail(403,'access');
-   if(['study','mail','request','admin','verify'].includes(body.action)&&limited(req,body.action))return fail(429,'limit');
+   if(['study','mail','test-mail','request','admin','verify'].includes(body.action)&&limited(req,body.action))return fail(429,'limit');
   }
   if(body.action!=='status'&&!process.env.BLOB_READ_WRITE_TOKEN)return fail(503,'storage');
   const data=await handle(body);

@@ -11,6 +11,15 @@ test.beforeEach(async({page})=>{
   return r.fulfill({json:result[b.action]||{}});
  });
 });
+test('Santa Fe · enlace directo, imagen de IDESF y medición manual',async({page})=>{
+ await page.route('https://www.santafe.gob.ar/idesf/geowebcache/service/wmts**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><path d="M0 0L256 256" stroke="green"/></svg>'}));
+ await page.goto('/invertir#santafe');
+ await expect(page.locator('#region')).toHaveValue('82');
+ await expect(page.locator('#scit')).toContainText('Parcelario de referencia');
+ await expect(page.locator('#map img[src*="buscadorParcelas"]').first()).toBeVisible();
+ await page.selectOption('#region','06');
+ await expect(page.locator('#map img[src*="buscadorParcelas"]')).toHaveCount(0);
+});
 test('Mercado · filtro, guardados, simulación, coordenadas y presupuesto',async({page})=>{
  await page.route('**/api/cadastre**',r=>r.fulfill({json:{agency:'ARBA',code:'TEST',shape:[[[[-59.13,-35.23],[-59.11,-35.23],[-59.11,-35.22],[-59.13,-35.23]]]]}}));
  await page.goto('/invertir');

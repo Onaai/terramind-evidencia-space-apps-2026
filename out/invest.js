@@ -1,3 +1,4 @@
+import {tilesFor} from './sf-grid.js';
 import {area,simpleRing} from './geo.js';
 import {rental} from './land-model.js';
 const en=location.pathname==='/en', t=(es,eng)=>en?eng:es, $=id=>document.getElementById(id);
@@ -60,6 +61,28 @@ function sfView(){
  box.textContent=t('Consultando SCIT…','Loading SCIT…');
  sfTimer=setTimeout(()=>{
   const b=map.getBounds(),size=map.getSize();
+  const [west,south,east,north]=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()];
+  const tiles=tilesFor([west,south,east,north],map.getZoom());
+  if(tiles.length){
+   let remaining=tiles.length,failed=0;
+   const done=ok=>{
+    if(current!==viewId)return;
+    if(!ok)failed++;
+    remaining--;
+    if(remaining)return;
+    if(failed===tiles.length){sf.clearLayers();legacy();return;}
+    box.textContent=failed?t('SCIT / IDESF · Cobertura parcial. Faltan sectores del mapa. ','SCIT / IDESF · Partial coverage. Some areas are missing. '):
+      t('SCIT / IDESF · Parcelario de referencia. Los límites visibles dependen de la cobertura provincial.','SCIT / IDESF · Reference parcels. Visible boundaries depend on provincial coverage.');
+    if(failed){
+     const retry=document.createElement('button');retry.textContent=t('Reintentar','Retry');retry.onclick=sfView;box.append(retry);
+    }
+   };
+   for(const tile of tiles){
+    const overlay=L.imageOverlay(tile.url,tile.bounds,{opacity:.78,pane:'tilePane',zIndex:300,attribution:'SCIT / IDESF'});
+    overlay.once('load',()=>done(true)).once('error',()=>done(false)).addTo(sf);
+   }
+  }else legacy();
+  function legacy(){
   const params=new URLSearchParams({b:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(x=>x.toFixed(7)).join(','),w:Math.min(1100,size.x),h:Math.min(1100,size.y)});
   const image=L.imageOverlay('/api/santafe?'+params,b,{opacity:.82,pane:'tilePane',zIndex:300,attribution:'SCIT / IDESF'});
   image.on('load',()=>{if(current===viewId)box.textContent=t('SCIT / IDESF · Parcelas. Origen 18/08/2009 · ficha actualizada 17/08/2026.','SCIT / IDESF · Parcels. Created 18 Aug 2009 · metadata updated 17 Aug 2026.');});
@@ -77,6 +100,7 @@ function sfView(){
    const btn=document.createElement('button');btn.textContent=t('Reintentar','Retry');btn.onclick=sfView;box.append(btn,document.createTextNode(' '),$('source').cloneNode(true));box.lastChild.removeAttribute('id');
   });
   image.addTo(sf);
+  }
  },420);
 }
 map.on('moveend resize',sfView);
@@ -92,7 +116,7 @@ function region(id,center){
  if(map.hasLayer(sf))map.removeLayer(sf);
  map.setView(center?[center[1],center[0]]:[lat,lon],center?10:14,{animate:false});
  if(id==='82')sf.addTo(map);sfView();
- $('hint').textContent=(center?t('Vista del distrito, sin ubicación exacta del aviso. ','District context only. The listing has no exact location here. '):t('Vista de referencia independiente del aviso. ','Separate reference view, unrelated to the listing. '))+(id==='82'?t('Acercá a nivel 13 o más para ver límites e identificadores. Dibujá para medir.','Zoom to level 13 or higher to view boundaries and IDs. Draw to measure.'):t('Tocá una parcela para consultar su polígono.','Select a parcel to retrieve its outline.'));
+ $('hint').textContent=(center?t('Vista del distrito, sin ubicación exacta del aviso. ','District context only. The listing has no exact location here. '):t('Vista de referencia independiente del aviso. ','Separate reference view, unrelated to the listing. '))+(id==='82'?t('Acercá a nivel 13 o más para ver el parcelario de IDESF. Dibujá para medir.','Zoom to level 13 or higher to view IDESF parcels. Draw to measure.'):t('Tocá una parcela para consultar su polígono.','Select a parcel to retrieve its outline.'));
  $('locate').reset();showDistrict();
 }
 $('region').onchange=e=>region(e.target.value);
@@ -277,6 +301,10 @@ async function start(){
  const [catalog,geo,status]=await Promise.all([load('/api/market').catch(()=>load('/market.json')).catch(()=>[]),load('/tierras.json').catch(()=>({})),api('status').catch(()=>({}))]);
  rows=catalog;districts=geo.districts||{};caps=status;render(true);
  if(!rows.length)$('fresh').textContent=t('Catálogo no disponible.','Catalog unavailable.');
+ if(fragment==='santafe'){
+  $('province').value='82';render(true);region('82');
+  $('map').scrollIntoView({block:'center'});
+ }
  if(fragment==='study')study();
  if(fragment==='orders')orders();
  if(fragment.startsWith('verify=')){

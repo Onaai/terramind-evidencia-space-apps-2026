@@ -15,7 +15,7 @@ function setup(conf=env){
  const payment={id:90,status:'approved',currency_id:'ARS',transaction_amount:123,collector_id:42,live_mode:true};
  const api=desk(db,conf,async(url,opts)=>{
   calls.push([url,JSON.parse(opts.body||'{}')]);
-  return Response.json(url.endsWith('preferences')?{init_point:'https://www.mercadopago.com.ar/pay'}:payment);
+  return Response.json(url.endsWith('preferences')?{init_point:'https://www.mercadopago.com.ar/pay',collector_id:42,external_reference:JSON.parse(opts.body).external_reference}:payment);
  });
  return {api,m,calls,payment};
 }
@@ -118,4 +118,46 @@ test('SCIT limita la vista a una imagen y una extensión provincial',()=>{
  assert.equal(url.searchParams.get('REQUEST'),'GetMap');
  assert.throws(()=>imageUrl(new URLSearchParams({b:'-61,-33,-55,-32',w:800,h:400})));
  assert.throws(()=>imageUrl(new URLSearchParams({b:'-61.65,-31.32,-61.59,-31.28',w:9999,h:400})));
+});
+
+import {tilesFor} from '../out/sf-grid.js';
+test('WMTS de IDESF cubre la vista y conserva la orientación de Santa Fe',()=>{
+ const tiles=tilesFor([-61.65,-31.32,-61.59,-31.28],14);
+ assert.ok(tiles.length>1&&tiles.length<=30);
+ const contains=([x,y])=>tiles.filter(({bounds:[[s,w],[n,e]]})=>x>=w&&x<e&&y<n&&y>=s);
+ for(const pt of [[-61.649,-31.319],[-61.62,-31.305],[-61.591,-31.281]])assert.equal(contains(pt).length,1);
+ const center=contains([-61.62,-31.305])[0];
+ const q=new URL(center.url).searchParams;
+ assert.equal(q.get('LAYER'),'buscadorParcelas');
+ assert.equal(q.get('TILEMATRIX'),'EPSG:4326:8');
+ assert.equal(q.get('TILECOL'),'230');assert.equal(q.get('TILEROW'),'210');
+ assert.deepEqual(tilesFor([-61.65,-31.32,-61.59,-31.28],12),[]);
+ assert.deepEqual(tilesFor([0,0,1,1],15),[]);
+});
+
+test('Prueba Resend privada sin dominio, controles públicos desactivados',async()=>{
+ const {api,calls}=setup({...env,TM_FROM:'',MP_ACCESS_TOKEN:'TEST-sample'});
+ assert.deepEqual(await api({action:'status'}),{mail:false,pay:false});
+ const attempt={action:'test-mail',consent:true,email:request.email};
+ await assert.rejects(api({...attempt,token:other}),/access/);
+ await assert.rejects(api({...attempt,action:'mail'}),/mail_off/);
+ await api({...attempt,token});
+ assert.equal(calls.length,1);
+ assert.equal(calls[0][1].from,'TerraMind <onboarding@resend.dev>');
+ const proof=calls[0][1].text.split('#verify=')[1];
+ assert.ok((await api({action:'verify',proof})).token);
+});
+test('Mercado Pago vincula la cuenta de la preferencia y rechaza otra cuenta',async()=>{
+ for(const collector of ['','99']){
+  const {api,m}=setup({...env,MP_COLLECTOR_ID:collector});
+  const job=await api(request);
+  await api({action:'quote',token,id:job.id,days:1,amount:123});
+  const action=api({...job,consent:true,action:'pay'});
+  if(collector)await assert.rejects(action,/payment/);
+  else{
+   await action;
+   assert.equal(m.get('orders/'+job.id+'.json').collector,'42');
+   assert.ok(!('collector' in await api({...job,action:'track'})));
+  }
+ }
 });
