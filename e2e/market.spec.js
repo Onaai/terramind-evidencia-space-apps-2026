@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 const catalog=JSON.parse(readFileSync('out/market.json'));
 test.beforeEach(async({page})=>{
  await page.route('**/*',r=>r.request().url().includes('127.0.0.1')?r.continue():r.abort());
+ await page.route('**/api/santafe**',r=>r.abort());
  await page.route('**/api/market',r=>r.fulfill({json:catalog.map(x=>({...x,checked:new Date().toISOString()}))}));
  await page.route('**/api/desk',r=>{
   const b=r.request().postDataJSON();

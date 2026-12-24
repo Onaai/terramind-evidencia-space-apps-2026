@@ -2,6 +2,7 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import santafe from '../api/santafe.js';
 import desk from '../api/desk.js';
 import cadastre from '../api/cadastre.js';
 import market from '../api/market.js';
@@ -16,6 +17,7 @@ const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf
 const server=http.createServer(async(req,res)=>{
   try{
     const api=new URL(req.url,'http://localhost').pathname;
+    if(api==='/api/santafe')return await santafe(req,res);
     if(api==='/api/desk')return await desk(req,res);
     if(api==='/api/cadastre')return await cadastre(req,res);
     if(api==='/api/market')return await market(req,res);

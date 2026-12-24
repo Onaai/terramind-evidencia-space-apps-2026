@@ -28,7 +28,7 @@ $('app').innerHTML=`<header><div class="bar"><a class="brand" href="/"><img src=
 <div id="list" class="list"></div><div class="pad small" id="fresh"></div></section>
 <div class="stack"><section class="card pad stack" id="detail"></section>
 <section class="card pad stack"><div class="spread"><h2>${t('Explorador parcelario','Parcel explorer')}</h2><select id="region" style="width:auto" aria-label="${t('Catastro','Cadastre')}">${opts(provinces)}</select></div>
-<p class="small" id="hint"></p><div id="map"></div>
+<p class="small" id="hint"></p><div id="map"></div><small id="scit" role="status" hidden></small>
 <div class="tools"><button id="draw">${t('Dibujar','Draw')}</button><button id="finish" disabled>${t('Medir','Measure')}</button><button id="clear">${t('Borrar','Clear')}</button><button id="zoom">${t('Acercar','Zoom in')}</button><a id="source" target="_blank" rel="noopener"></a></div>
 <form id="locate" class="pair"><label>${t('Latitud','Latitude')}<input name="lat" required type="number" step="any" min="-42" max="-27" placeholder="-35.223"></label><label>${t('Longitud','Longitude')}<input name="lon" type="number" required step="any" min="-68" max="-55" placeholder="-59.121"></label><button>${t('Ir al lote','Go to parcel')}</button></form>
 <div id="parcel" role="status" class="note"></div>
@@ -51,9 +51,25 @@ function showDistrict(){
  }
 }
 map.on('zoomend',showDistrict);
-const sf=L.tileLayer.wms('https://aswe.santafe.gov.ar/idesf/wms',{layers:'scit_parcelas,scit_parcelas_identificador',format:'image/png',transparent:true,version:'1.1.1',crs:L.CRS.EPSG4326,minZoom:13,opacity:.8,attribution:'SCIT / IDESF'});
+let sfTimer,viewId=0;
+const sf=L.layerGroup();
+function sfView(){
+ clearTimeout(sfTimer);sf.clearLayers();const current=++viewId;
+ const box=$('scit');box.hidden=$('region').value!=='82';
+ if(box.hidden||map.getZoom()<13){box.textContent='';return;}
+ box.textContent=t('Consultando SCIT…','Loading SCIT…');
+ sfTimer=setTimeout(()=>{
+  const b=map.getBounds(),size=map.getSize();
+  const params=new URLSearchParams({b:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(x=>x.toFixed(7)).join(','),w:Math.min(1100,size.x),h:Math.min(1100,size.y)});
+  const image=L.imageOverlay('/api/santafe?'+params,b,{opacity:.82,pane:'tilePane',zIndex:300,attribution:'SCIT / IDESF'});
+  image.on('load',()=>{if(current===viewId)box.textContent=t('SCIT / IDESF · Parcelas. Origen 18/08/2009 · ficha actualizada 17/08/2026.','SCIT / IDESF · Parcels. Created 18 Aug 2009 · metadata updated 17 Aug 2026.');});
+  image.on('error',()=>{if(current===viewId)box.textContent=t('Capa SCIT no disponible para esta vista. Probá acercar o consultá IDESF.','SCIT layer unavailable. Zoom in or check IDESF.');});
+  image.addTo(sf);
+ },420);
+}
+map.on('moveend resize',sfView);
 const portals={'06':['ARBA','https://ideba.gba.gob.ar/es/node/329',-35.223,-59.121],'14':['Córdoba','/campos',-32.4,-63.6],'30':['ATER','https://www.ater.gov.ar/ater2/Catastro/visorabierto.asp',-32.42,-59.23],'82':['IDESF','https://www.santafe.gov.ar/idesf/geoportal/',-31.305,-61.62]};
-sf.on('tileerror',()=>{if(map.hasLayer(sf))$('parcel').textContent=t('No se pudo cargar la capa de Santa Fe. Probá de nuevo.','Santa Fe layer unavailable. Please retry.');});
+
 function clear(){
  seq++;points=null;layer.clearLayers();$('parcel').textContent='';$('finish').disabled=true;$('draw').classList.remove('active');
 }
@@ -63,7 +79,7 @@ function region(id,center){
  $('source').textContent=name+' ↗';$('source').href=href;
  if(map.hasLayer(sf))map.removeLayer(sf);
  map.setView(center?[center[1],center[0]]:[lat,lon],center?10:14,{animate:false});
- if(id==='82')sf.addTo(map);
+ if(id==='82')sf.addTo(map);sfView();
  $('hint').textContent=(center?t('Vista del distrito, sin ubicación exacta del aviso. ','District context only. The listing has no exact location here. '):t('Vista de referencia independiente del aviso. ','Separate reference view, unrelated to the listing. '))+(id==='82'?t('Acercá a nivel 13 o más para ver límites e identificadores. Dibujá para medir.','Zoom to level 13 or higher to view boundaries and IDs. Draw to measure.'):t('Tocá una parcela para consultar su polígono.','Select a parcel to retrieve its outline.'));
  $('locate').reset();showDistrict();
 }

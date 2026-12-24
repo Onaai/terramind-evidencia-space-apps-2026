@@ -1,6 +1,7 @@
 import * as vault from '../lib/vault.js';
 import {desk} from '../lib/desk.js';
-const handle=desk(vault);
+import {runDaily} from './market.js';
+const handle=desk({...vault,runDaily});
 const attempts=new Map();
 function limited(req,action){
  const id=(req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress||'unknown')+'-'+action;

@@ -88,6 +88,7 @@ test('Enlace vencido, de un uso, recuperación, favoritos y cierre de sesión',a
 test('Cotización privada antes del checkout, firma, monto, cobrador y reversión',async()=>{
  const {api,payment,calls}=setup();
  await assert.rejects(api({action:'admin',token:other}));
+ await assert.rejects(api({action:'refresh',token:other}));
  const job=await api(request),track={...job,action:'track'};
  await assert.rejects(api({...track,token:other}));
  assert.ok(!(await api(track)).email);
@@ -108,4 +109,13 @@ test('Cotización privada antes del checkout, firma, monto, cobrador y reversió
  assert.equal((await api(track)).state,'quoted');
  await api(event);await api(event);assert.equal((await api(track)).state,'paid');
  payment.status='refunded';await api(event);assert.equal((await api(track)).state,'review');
+});
+
+import {imageUrl} from '../api/santafe.js';
+test('SCIT limita la vista a una imagen y una extensión provincial',()=>{
+ const url=new URL(imageUrl(new URLSearchParams({b:'-61.65,-31.32,-61.59,-31.28',w:690,h:335})));
+ assert.equal(url.host,'aswe.santafe.gov.ar');
+ assert.equal(url.searchParams.get('REQUEST'),'GetMap');
+ assert.throws(()=>imageUrl(new URLSearchParams({b:'-61,-33,-55,-32',w:800,h:400})));
+ assert.throws(()=>imageUrl(new URLSearchParams({b:'-61.65,-31.32,-61.59,-31.28',w:9999,h:400})));
 });

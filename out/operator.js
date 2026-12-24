@@ -20,11 +20,20 @@ async function render(){
  <p>${good} interpretaron bien el precio y la ubicación. Perfiles autodeclarados, sin verificación de identidad.</p>
  ${study.map(s=>`<div>${labels[s.role]} · ${date(s.created)} · ${s.rating}/5 · Dificultad: ${labels[s.issue]}<small>Comprende precio ${s.price==='ask'?'✓':'—'} · mapa ${s.same==='no'?'✓':'—'} · ${s.lang}</small></div>`).join('')}
  <small>Correo ${mail?'activo':'pendiente'} · Checkout ${pay?'configurado':'pendiente'} · Se muestran hasta 100 registros por sección.</small></div>
+ <div class="card pad stack"><h3>Control diario de avisos</h3><button id="refresh">Revisar precios ahora</button><p id="report" role="status"></p></div>
  <h2>${jobs.length} solicitudes</h2>
  ${jobs.map((r,i)=>`<section class="card pad stack"><div class="spread"><strong>${labels[r.province]} · #${r.ids[0]} · ${labels[r.role]} · ${r.lang}</strong><span class="tag">${labels[r.state]}</span></div>
  <p>${esc(r.email)} · ${date(r.created)}</p><small>${r.id}</small>
  ${r.state==='requested'?`<form class="stack" id="f${i}"><div class="pair"><label>Honorarios totales en ARS<input required min="1" max="1000000000" name="amount" type="number"></label><label>Días de entrega<input name="days" required type="number" min="1" max="90"></label></div><button class="primary">Publicar cotización por 7 días</button></form>`:`<p>ARS ${r.amount} · ${r.days} días · Vencimiento ${date(r.until)}</p>`}
  ${mail&&r.state==='quoted'&&r.until>Date.now()?`<button id="n${i}">Notificar al solicitante por correo</button>`:''}</section>`).join('')}`;
+ $('refresh').onclick=()=>run(async()=>{
+  $('refresh').disabled=true;
+  $('report').textContent='Consultando las fichas…';
+  try{
+   const r=await send('refresh');
+   $('report').textContent=r.checked+' de '+r.total+' publicadas. La caché puede tardar 10 minutos en renovarse.';
+  }finally{$('refresh').disabled=false;}
+ });
  $('reload').onclick=()=>run(render);
  jobs.forEach(({id,email},i)=>{
   if($('f'+i))$('f'+i).onsubmit=e=>{
