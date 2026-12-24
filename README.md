@@ -1,4 +1,8 @@
-# TerraMind 7 · Campos
+# TerraMind 8 · Mercado rural argentino
+
+[Explorar campos](https://terramind-global.vercel.app/invertir) · [English](https://terramind-global.vercel.app/en) · [Piloto](https://terramind-global.vercel.app/invertir#study) · [Fuentes y operación](MERCADO.md)
+
+Nueva vista de compra con catálogo verificado por ficha, catastro, simulador, solicitudes y cotizaciones por caso. La vista de Córdoba conserva el archivo histórico. El correo transaccional y los pagos requieren proveedores configurados.
 
 **Autor y desarrollador único · Emi**
 

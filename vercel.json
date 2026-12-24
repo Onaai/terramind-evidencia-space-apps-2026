@@ -18,6 +18,21 @@
     "api/portfolio.js": {
       "maxDuration": 30,
       "includeFiles": "out/ofertas.json"
+    },
+    "api/daily.js": {
+      "maxDuration": 60,
+      "includeFiles": "{lib/feeds.json,out/market.json}"
+    },
+    "api/market.js": {
+      "maxDuration": 60,
+      "includeFiles": "{lib/feeds.json,out/market.json}"
+    },
+    "api/desk.js": {
+      "maxDuration": 60,
+      "includeFiles": "{lib/feeds.json,out/market.json}"
+    },
+    "api/cadastre.js": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -40,6 +55,24 @@
     {
       "source": "/campos",
       "destination": "/campos.html"
+    },
+    {
+      "source": "/invertir",
+      "destination": "/invest.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/invest.html"
+    },
+    {
+      "source": "/operador",
+      "destination": "/operator.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/daily",
+      "schedule": "15 9 * * *"
     }
   ]
 }

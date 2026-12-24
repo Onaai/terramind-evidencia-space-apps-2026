@@ -17,7 +17,7 @@ function ringArea(r){
 }
 export const area=multi=>multi.reduce((a,[r,...holes])=>a+ringArea(r)-holes.reduce((s,h)=>s+ringArea(h),0),0);
 export const asMulti=g=>g?.type==='MultiPolygon'?g.coordinates:g?.type==='Polygon'?[g.coordinates]:[];
-export function simpleRing(points){
+export function simpleRing(points,allowed=validBounds){
  if(!Array.isArray(points)||points.length<3||points.length>501||points.some(p=>!Array.isArray(p)||p.length<2||!p.slice(0,2).every(Number.isFinite)))throw Error('Usá de 3 a 500 vértices en coordenadas geográficas.');
  const r=points.map(([x,y])=>[x,y]);
  if(String(r[0])!==String(r.at(-1)))r.push(r[0]);
@@ -30,7 +30,7 @@ export function simpleRing(points){
   if(orient(a,b,c)*orient(a,b,d)<=0&&orient(c,d,a)*orient(c,d,b)<=0)throw Error('Hay lados que se cruzan. Corregí el dibujo.');
  }
  const shape=[[r]];
- if(!validBounds(bbox(shape))||area(shape)<.01)throw Error('Usá un lote en la región de Córdoba, de al menos 100 m² y hasta 0,13° por lado.');
+ if(!allowed(bbox(shape))||area(shape)<.01)throw Error('Usá un lote en la región de Córdoba, de al menos 100 m² y hasta 0,13° por lado.');
  return shape;
 }
 export function analyze(shape,data,clip){

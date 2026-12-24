@@ -1,0 +1,39 @@
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let token;
+const labels={buyer:'Comprador',producer:'Productor',agency:'Inmobiliaria',other:'Otro',requested:'A cotizar',quoted:'Cotizado',review:'Revisar pago',paid:'Pagado',none:'Ninguna',cost:'Simulador',price:'Precios',map:'Mapa','06':'Buenos Aires','14':'Córdoba','82':'Santa Fe','30':'Entre Ríos'};
+const date=x=>new Date(x).toLocaleString('es-AR');
+async function send(action,data={}){
+ const res=await fetch('/api/desk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...data})});
+ if(!res.ok)throw Error();
+ return res.json();
+}
+async function run(fn){
+ $('error').textContent='';
+ try{await fn();}catch{$('error').textContent='No se pudo completar la operación. Revisá el acceso y actualizá el panel antes de reintentar.';}
+}
+async function render(){
+ const {jobs,study,mail,pay}=await send('admin');
+ $('login').style.display='none';
+ const good=study.filter(s=>s.same==='no'&&s.price==='ask').length;
+ $('queue').innerHTML=`<div class="card pad stack"><div class="spread"><h2>${study.length} respuestas · meta 5</h2><button id="reload">Actualizar</button></div>
+ <p>${good} interpretaron bien el precio y la ubicación. Perfiles autodeclarados, sin verificación de identidad.</p>
+ ${study.map(s=>`<div>${labels[s.role]} · ${date(s.created)} · ${s.rating}/5 · Dificultad: ${labels[s.issue]}<small>Comprende precio ${s.price==='ask'?'✓':'—'} · mapa ${s.same==='no'?'✓':'—'} · ${s.lang}</small></div>`).join('')}
+ <small>Correo ${mail?'activo':'pendiente'} · Checkout ${pay?'configurado':'pendiente'} · Se muestran hasta 100 registros por sección.</small></div>
+ <h2>${jobs.length} solicitudes</h2>
+ ${jobs.map((r,i)=>`<section class="card pad stack"><div class="spread"><strong>${labels[r.province]} · #${r.ids[0]} · ${labels[r.role]} · ${r.lang}</strong><span class="tag">${labels[r.state]}</span></div>
+ <p>${esc(r.email)} · ${date(r.created)}</p><small>${r.id}</small>
+ ${r.state==='requested'?`<form class="stack" id="f${i}"><div class="pair"><label>Honorarios totales en ARS<input required min="1" max="1000000000" name="amount" type="number"></label><label>Días de entrega<input name="days" required type="number" min="1" max="90"></label></div><button class="primary">Publicar cotización por 7 días</button></form>`:`<p>ARS ${r.amount} · ${r.days} días · Vencimiento ${date(r.until)}</p>`}
+ ${mail&&r.state==='quoted'&&r.until>Date.now()?`<button id="n${i}">Notificar al solicitante por correo</button>`:''}</section>`).join('')}`;
+ $('reload').onclick=()=>run(render);
+ jobs.forEach(({id,email},i)=>{
+  if($('f'+i))$('f'+i).onsubmit=e=>{
+   e.preventDefault();const d=new FormData(e.target),amount=+d.get('amount'),days=+d.get('days');
+   if(confirm('¿Publicar ARS '+amount+' y '+days+' días para '+email+'? No se cobrará automáticamente.'))run(async()=>{await send('quote',{id,amount,days});await render();});
+  };
+  if($('n'+i))$('n'+i).onclick=()=>{if(confirm('¿Enviar aviso a '+email+'?'))run(async()=>{await send('notify',{id});$('n'+i).textContent='Aviso enviado';$('n'+i).disabled=true;});};
+ });
+}
+$('login').onsubmit=e=>{e.preventDefault();token=$('token').value;$('token').value='';run(render);};
+$('logout').onclick=()=>location.reload();
+window.onpagehide=()=>{token=null;$('queue').replaceChildren();};
