@@ -31,7 +31,7 @@
       "maxDuration": 60,
       "includeFiles": "{lib/feeds.json,out/market.json}"
     },
-    "api/santafe.js": {"maxDuration": 30},
+    "api/santafe.js": {"maxDuration": 35, "regions": ["gru1"]},
     "api/cadastre.js": {
       "maxDuration": 60
     }

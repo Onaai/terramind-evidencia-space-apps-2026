@@ -63,7 +63,19 @@ function sfView(){
   const params=new URLSearchParams({b:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(x=>x.toFixed(7)).join(','),w:Math.min(1100,size.x),h:Math.min(1100,size.y)});
   const image=L.imageOverlay('/api/santafe?'+params,b,{opacity:.82,pane:'tilePane',zIndex:300,attribution:'SCIT / IDESF'});
   image.on('load',()=>{if(current===viewId)box.textContent=t('SCIT / IDESF · Parcelas. Origen 18/08/2009 · ficha actualizada 17/08/2026.','SCIT / IDESF · Parcels. Created 18 Aug 2009 · metadata updated 17 Aug 2026.');});
-  image.on('error',()=>{if(current===viewId)box.textContent=t('Capa SCIT no disponible para esta vista. Probá acercar o consultá IDESF.','SCIT layer unavailable. Zoom in or check IDESF.');});
+  let fallback=false;
+  image.on('error',()=>{
+   if(current!==viewId)return;
+   if(!fallback){
+    fallback=true;
+    box.textContent=t('Reintentando desde IDESF…','Retrying via IDESF…');
+    const q=new URLSearchParams({SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:'scit_parcelas,scit_parcelas_identificador',STYLES:'',FORMAT:'image/png',TRANSPARENT:'TRUE',SRS:'EPSG:4326',WIDTH:params.get('w'),HEIGHT:params.get('h'),BBOX:params.get('b')});
+    image.setUrl('https://aswe.santafe.gov.ar/idesf/wms?'+q);
+    return;
+   }
+   box.textContent=t('Capa SCIT no disponible. Podés dibujar o consultar IDESF. ','SCIT layer unavailable. Draw or check IDESF. ');
+   const btn=document.createElement('button');btn.textContent=t('Reintentar','Retry');btn.onclick=sfView;box.append(btn);
+  });
   image.addTo(sf);
  },420);
 }
