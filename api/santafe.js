@@ -15,13 +15,20 @@ export default async function image(req,res){
  if(req.method!=='GET'){res.statusCode=405;return res.end();}
  try{
   const url=imageUrl(new URL(req.url,'https://localhost').searchParams);
-  const result=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(22000)});
+  const request=target=>fetch(target,{redirect:'error',signal:AbortSignal.timeout(14000)});
+  let result;
+  try{
+   result=await request(url);
+   if(!result.ok||!result.headers.get('content-type')?.includes('image/png'))throw Error('upstream');
+  }catch{
+   result=await request(url.replace('aswe.santafe.gov.ar','aswe.santafe.gob.ar'));
+  }
   if(!result.ok)throw Error('upstream');
   if(!result.headers.get('content-type')?.includes('image/png'))throw Error('format');
   const data=Buffer.from(await result.arrayBuffer());
   if(data.length>3500000||data.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('format');
   res.setHeader('Content-Type','image/png');res.end(data);
  }catch(e){
-  res.setHeader('X-Map-Status',['upstream','extent','format'].includes(e.message)?e.message:e.name==='TimeoutError'?'timeout':'network');
+  res.setHeader('X-Map-Status',['upstream','extent','format'].includes(e.message)?e.message:e.name==='TimeoutError'?'timeout':e.cause?.code==='UND_ERR_CONNECT_TIMEOUT'?'connection-timeout':'network');
   res.statusCode=e.message==='extent'?400:502;res.end();}
 }

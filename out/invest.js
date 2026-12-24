@@ -73,14 +73,14 @@ function sfView(){
     image.setUrl('https://aswe.santafe.gov.ar/idesf/wms?'+q);
     return;
    }
-   box.textContent=t('Capa SCIT no disponible. Podés dibujar o consultar IDESF. ','SCIT layer unavailable. Draw or check IDESF. ');
-   const btn=document.createElement('button');btn.textContent=t('Reintentar','Retry');btn.onclick=sfView;box.append(btn);
+   box.textContent=t('El catastro de Santa Fe no respondió. El mapa base admite trazado manual. Consultá el visor IDESF. ','Santa Fe cadastre unavailable. Draw on the base map or open the IDESF viewer. ');
+   const btn=document.createElement('button');btn.textContent=t('Reintentar','Retry');btn.onclick=sfView;box.append(btn,document.createTextNode(' '),$('source').cloneNode(true));box.lastChild.removeAttribute('id');
   });
   image.addTo(sf);
  },420);
 }
 map.on('moveend resize',sfView);
-const portals={'06':['ARBA','https://ideba.gba.gob.ar/es/node/329',-35.223,-59.121],'14':['Córdoba','/campos',-32.4,-63.6],'30':['ATER','https://www.ater.gov.ar/ater2/Catastro/visorabierto.asp',-32.42,-59.23],'82':['IDESF','https://www.santafe.gov.ar/idesf/geoportal/',-31.305,-61.62]};
+const portals={'06':['ARBA','https://ideba.gba.gob.ar/es/node/329',-35.223,-59.121],'14':['Córdoba','/campos',-32.4,-63.6],'30':['ATER','https://www.ater.gov.ar/ater2/Catastro/visorabierto.asp',-32.42,-59.23],'82':[t('Visor IDESF','IDESF viewer'),'https://www.santafe.gob.ar/idesf/visualizador',-31.305,-61.62]};
 
 function clear(){
  seq++;points=null;layer.clearLayers();$('parcel').textContent='';$('finish').disabled=true;$('draw').classList.remove('active');
